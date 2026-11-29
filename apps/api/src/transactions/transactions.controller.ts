@@ -19,6 +19,7 @@ import {
   LedgerQueryService,
   RecategorizeResultDto,
   RecentCategoriesDto,
+  ReviewSummaryDto,
   TransactionDetailDto,
   TransactionPageDto,
   TransactionSummaryListDto,
@@ -99,6 +100,13 @@ export class TransactionsController {
   @ApiOkResponse({ type: RecentCategoriesDto })
   async recentCategories(@CurrentUser() user: AuthUser): Promise<RecentCategoriesDto> {
     return { ids: await this.ledger.recentCategoryIds(user.id) };
+  }
+
+  @Get('review-summary')
+  @ApiOperation({ operationId: 'getReviewSummary', summary: 'Counts for the Home "To review" card' })
+  @ApiOkResponse({ type: ReviewSummaryDto })
+  reviewSummary(@CurrentUser() user: AuthUser): Promise<ReviewSummaryDto> {
+    return this.ledger.reviewSummary(user.id);
   }
 
   @Get(':id')

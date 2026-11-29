@@ -26,6 +26,11 @@ describe('ledgerWhere', () => {
       AND: [{ OR: [{ merchantName: { contains: 'swig', mode: 'insensitive' } }, { note: { contains: 'swig', mode: 'insensitive' } }] }],
     });
   });
+
+  it('needsCategory keeps only spends the default rule put in Other', () => {
+    expect(ledgerWhere('u1', { needsCategory: true })).toEqual({ userId: 'u1', deletedAt: null, direction: 'debit', categorySource: 'default' });
+    expect(ledgerWhere('u1', { needsCategory: false })).toEqual({ userId: 'u1', deletedAt: null });
+  });
 });
 
 describe('escapeLike', () => {

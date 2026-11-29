@@ -682,6 +682,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/transactions/review-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Counts for the Home "To review" card */
+        get: operations["getReviewSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/transactions/{id}": {
         parameters: {
             query?: never;
@@ -1753,6 +1770,10 @@ export interface components {
         RecentCategoriesDto: {
             /** @description Category ids the user picked most recently, newest first */
             ids: string[];
+        };
+        ReviewSummaryDto: {
+            /** @description Spends no rule could categorize; they sit in Other until the user picks one */
+            needsCategoryCount: number;
         };
         UpdateTransactionDto: {
             amountPaise?: number;
@@ -4555,6 +4576,8 @@ export interface operations {
                 maxAmountPaise?: number;
                 /** @description Merchant or note contains this, any case */
                 q?: string;
+                /** @description Only spends no rule could categorize (sitting in Other) */
+                needsCategory?: boolean;
                 /** @description nextCursor from the previous page */
                 cursor?: string;
                 limit?: number;
@@ -4694,6 +4717,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecentCategoriesDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getReviewSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewSummaryDto"];
                 };
             };
             401: {

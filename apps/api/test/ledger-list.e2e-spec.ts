@@ -253,4 +253,23 @@ describe('ledger: list, search, filters and categorization', () => {
       await http().patch(`/v1/transactions/${t.id}/category`).set(bearer(asha)).send({ categoryId: 'nope' }).expect(400);
     });
   });
+  describe('needs a category', () => {
+    it('lists and counts only spends left in Other by the default rule, for this user only', async () => {
+      const stray = await add(asha, { merchantName: 'Zq Traders' });
+      await add(asha, { merchantName: 'Zq Traders 2', categoryId: OTHER_CATEGORY_ID });
+      await add(asha, { merchantName: 'Zq Lunch', categoryId: FOOD });
+      await add(asha, { direction: 'credit', merchantName: 'Zq Payer' });
+      await add(ravi, { merchantName: 'Zq Ravi' });
+      expect(stray.categorySource).toBe('default');
+
+      const rows = await all(asha, { needsCategory: true });
+      expect(rows.map((r) => r.id)).toEqual([stray.id]);
+      const summary = (await http().get('/v1/transactions/review-summary').set(bearer(asha)).expect(200)).body;
+      expect(summary).toEqual({ needsCategoryCount: 1 });
+
+      await http().patch(`/v1/transactions/${stray.id}/category`).set(bearer(asha)).send({ categoryId: SHOPPING }).expect(200);
+      expect((await http().get('/v1/transactions/review-summary').set(bearer(asha)).expect(200)).body).toEqual({ needsCategoryCount: 0 });
+      expect((await http().get('/v1/transactions/review-summary').set(bearer(ravi)).expect(200)).body).toEqual({ needsCategoryCount: 1 });
+    });
+  });
 });

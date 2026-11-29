@@ -16,6 +16,8 @@ export interface LedgerFilters {
   maxAmountPaise?: number;
   /** Matches merchant or note, case-insensitive, anywhere in the text. */
   q?: string;
+  /** Only spends no rule could categorize (they sit in Other until the user picks one). */
+  needsCategory?: boolean;
 }
 
 const IST_OFFSET_MS = 330 * 60 * 1000;
@@ -44,5 +46,6 @@ export function activeFilterCount(f: LedgerFilters): number {
     f.source,
     f.accountId,
     f.minAmountPaise !== undefined || f.maxAmountPaise !== undefined,
+    f.needsCategory,
   ].filter(Boolean).length;
 }
