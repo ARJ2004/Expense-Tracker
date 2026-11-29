@@ -17,6 +17,10 @@ export interface Tunables {
     /** Rule 4: same amount within this many IST days is flagged as a possible duplicate. */
     possibleDuplicateDays: number;
   };
+  ledger: {
+    /** How long after a delete the app's Undo can still bring the row back. */
+    restoreWindowMinutes: number;
+  };
   rateLimits: {
     /** Every route, per client IP. */
     default: RateLimit;
@@ -58,6 +62,9 @@ export function loadTunables(env: NodeJS.ProcessEnv = process.env): Tunables {
     dedup: {
       minCounterpartySimilarity: ratio(env, 'DEDUP_MIN_COUNTERPARTY_SIMILARITY', 0.6),
       possibleDuplicateDays: int(env, 'DEDUP_POSSIBLE_DUPLICATE_DAYS', 3, 0),
+    },
+    ledger: {
+      restoreWindowMinutes: int(env, 'LEDGER_RESTORE_WINDOW_MINUTES', 15, 1),
     },
     rateLimits: {
       default: perMinute(env, 'RATE_LIMIT_PER_MINUTE', 300),

@@ -161,6 +161,16 @@ export class TransactionsController {
   remove(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.ingest.softDelete(user.id, id);
   }
+
+  @Post(':id/restore')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ operationId: 'restoreTransaction', summary: 'Undo a delete made in the last few minutes' })
+  @ApiOkResponse({ type: TransactionDetailDto })
+  @ApiNotFoundResponse({ type: ErrorResponse, description: 'Not found, not deleted, or deleted too long ago' })
+  async restore(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<TransactionDetailDto> {
+    await this.ingest.restore(user.id, id);
+    return this.ledger.get(user.id, id);
+  }
 }
 
 function notInFuture(iso: string): Date {
