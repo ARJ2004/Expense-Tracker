@@ -41,7 +41,7 @@ export function CategoryStrip({ categories, value, onChange, onMore }: CategoryS
             <View style={[styles.disc, { backgroundColor: on ? colors.chipOnBg : colors.track }]}>
               <CategoryIcon icon={c.icon} tint={on ? colors.chipOnFg : colors.text} size={20} />
             </View>
-            <Text variant="label" tone={on ? 'default' : 'muted'} numberOfLines={1} importantForAccessibility="no">
+            <Text variant="label" tone={on ? 'default' : 'muted'} numberOfLines={2} style={styles.name} importantForAccessibility="no">
               {c.name}
             </Text>
           </Pressable>
@@ -63,5 +63,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: space.xs },
   item: { flex: 1, alignItems: 'center', gap: space.xxs, minHeight: touchTarget },
   outlined: { borderWidth: 1 },
+  name: { textAlign: 'center' },
   disc: { width: touchTarget, height: touchTarget, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

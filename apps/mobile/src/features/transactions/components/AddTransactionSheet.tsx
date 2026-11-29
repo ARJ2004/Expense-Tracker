@@ -57,9 +57,18 @@ export function AddTransactionSheet({ onView, onImport }: AddTransactionSheetPro
   const [typing, setTyping] = useState<Typing>(null);
 
   const ordered = useMemo(() => orderCategories(categories.data ?? [], recent.data ?? []), [categories.data, recent.data]);
+  // Shortcuts follow the direction: spend categories for Spent, the rest for Received. More shows all.
+  const shortcuts = useMemo(() => ordered.filter((c) => c.isExpense === (draft.direction === 'debit')), [ordered, draft.direction]);
   const account = accounts.data?.find((a) => a.id === draft.accountId);
   const valid = isPositiveAmount(draft.amount);
   const payeeLabel = draft.direction === 'credit' ? 'Received from' : 'Paid to';
+
+  // A spend category can't stay picked on money received (or the reverse): it would save unseen.
+  const switchDirection = (direction: Direction) => {
+    const picked = categories.data?.find((c) => c.id === draft.categoryId);
+    const fits = !picked || picked.isExpense === (direction === 'debit');
+    draft.set(fits ? { direction } : { direction, categoryId: null });
+  };
 
   const close = () => {
     setTyping(null);
@@ -125,9 +134,9 @@ export function AddTransactionSheet({ onView, onImport }: AddTransactionSheetPro
             />
           </View>
         )}
-        <SegmentedControl accessibilityLabel="Spent or received" options={DIRECTIONS} value={draft.direction} onChange={(direction: Direction) => draft.set({ direction })} />
+        <SegmentedControl accessibilityLabel="Spent or received" options={DIRECTIONS} value={draft.direction} onChange={switchDirection} />
         <AmountEntry value={draft.amount} />
-        <CategoryStrip categories={ordered} value={draft.categoryId} onChange={(categoryId) => draft.set({ categoryId })} onMore={() => setPickingCategory(true)} />
+        <CategoryStrip categories={shortcuts} value={draft.categoryId} onChange={(categoryId) => draft.set({ categoryId })} onMore={() => setPickingCategory(true)} />
         <View style={styles.chips}>
           <DetailChip
             label={account ? accountName(account) : 'No account'}

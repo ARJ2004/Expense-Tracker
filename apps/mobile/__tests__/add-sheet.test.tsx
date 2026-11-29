@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const FOOD = { id: '00000000-0000-7000-8000-000000000001', name: 'Food & Dining', icon: 'food', color: 'chart2', isExpense: true, system: true };
+const SALARY = { id: '00000000-0000-7000-8000-000000000009', name: 'Income', icon: 'income', color: 'chart1', isExpense: false, system: true };
 const posts: Array<Record<string, unknown>> = [];
 const deletes: string[] = [];
 let failNext = false;
@@ -10,7 +11,7 @@ let failNext = false;
 (globalThis as { fetch: unknown }).fetch = jest.fn(async (req: Request) => {
   const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   const path = new URL(req.url).pathname;
-  if (path === '/v1/categories') return json(200, { items: [FOOD] });
+  if (path === '/v1/categories') return json(200, { items: [FOOD, SALARY] });
   if (path === '/v1/accounts') return json(200, { items: [] });
   if (path === '/v1/transactions/recent-categories') return json(200, { ids: [] });
   if (path === '/v1/transactions' && req.method === 'POST') {
@@ -103,4 +104,17 @@ it('starts a new request id each time the sheet opens', async () => {
   const first = useAddSheet.getState().clientRequestId;
   await act(async () => useAddSheet.getState().openNew());
   expect(useAddSheet.getState().clientRequestId).not.toBe(first);
+});
+
+it('offers spend categories for Spent and the rest for Received', async () => {
+  await act(async () => useAddSheet.getState().openNew());
+  await renderSheet();
+  expect(await screen.findByRole('radio', { name: 'Food & Dining' })).toBeTruthy();
+  expect(screen.queryByRole('radio', { name: 'Income' })).toBeNull();
+  await fireEvent.press(screen.getByRole('radio', { name: 'Food & Dining' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'Received' }));
+  // The spend category it no longer shows is dropped, so it can't be saved unseen.
+  expect(useAddSheet.getState().categoryId).toBeNull();
+  expect(screen.getByRole('radio', { name: 'Income' })).toBeTruthy();
+  expect(screen.queryByRole('radio', { name: 'Food & Dining' })).toBeNull();
 });
