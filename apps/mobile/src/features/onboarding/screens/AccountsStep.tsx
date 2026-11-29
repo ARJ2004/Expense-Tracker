@@ -7,7 +7,7 @@ import type { OnboardingParamList } from '../OnboardingNavigator';
 
 type Props = NativeStackScreenProps<OnboardingParamList, 'Accounts'>;
 
-/** Step 2: add at least one bank account, card, wallet or cash. */
+/** Step 2: the accounts the user pays from. Optional: cash-only users skip it. */
 export function AccountsStep({ navigation }: Props) {
   const accounts = useAccounts();
   const items = accounts.data ?? [];
@@ -18,7 +18,13 @@ export function AccountsStep({ navigation }: Props) {
       title="Which accounts do you use?"
       subtitle="Add the bank accounts, cards and wallets you pay from. You can add more later."
       onBack={navigation.goBack}
-      footer={<Button block label="Continue" disabled={items.length === 0} onPress={() => navigation.navigate('Source')} />}
+      footer={
+        items.length > 0 ? (
+          <Button block label="Continue" onPress={() => navigation.navigate('Income')} />
+        ) : (
+          <Button variant="text" label="Skip, I mostly use cash" onPress={() => navigation.navigate('Income')} />
+        )
+      }
     >
       {items.length > 0 && (
         <Card padding="rows">

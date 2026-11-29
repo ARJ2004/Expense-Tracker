@@ -1,3 +1,3 @@
 export { OnboardingNavigator } from './OnboardingNavigator';
-export { useLandingTab } from './draft';
+export { useLandingTab, type Landing } from './draft';
 export { FREQUENCY_OPTIONS } from './labels';

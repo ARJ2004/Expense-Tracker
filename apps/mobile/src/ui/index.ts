@@ -10,6 +10,7 @@ export { IconButton, type IconButtonProps } from './IconButton';
 export { ListRow, type ListRowProps } from './ListRow';
 export { Logo, type LogoProps } from './Logo';
 export { ProgressBar, type ProgressBarProps } from './ProgressBar';
+export { Snackbar, type SnackbarProps } from './Snackbar';
 export { SegmentedControl, type SegmentedControlProps } from './SegmentedControl';
 export { Screen, type ScreenProps } from './Screen';
 export { SearchField, type SearchFieldProps } from './SearchField';

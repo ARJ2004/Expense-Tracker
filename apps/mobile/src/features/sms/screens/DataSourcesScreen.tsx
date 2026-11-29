@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { Linking } from 'react-native';
-import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { SourceStat } from '@et/api-client';
 import { PermissionExplainer } from '../../../components';
-import { errorMessage, type MainStackParamList, type MainTabParamList } from '../../../lib';
+import { errorMessage, type MainStackParamList } from '../../../lib';
 import { Button, Card, ListRow, ProgressBar, Screen, SectionLabel, Text, TopBar } from '../../../ui';
 import { NewSenderCard } from '../components/NewSenderCard';
 import { useSmsSync, useSourceStats } from '../hooks';
@@ -26,7 +25,6 @@ export function DataSourcesScreen({ navigation, route }: Props) {
   const setEnabled = useSmsCapture((s) => s.setEnabled);
   const reset = useSmsCapture((s) => s.reset);
   const held = useSmsCapture((s) => s.held);
-  const tabs = useNavigation<NavigationProp<{ Tabs: { screen: keyof MainTabParamList } }>>();
   const stats = useSourceStats();
   const sync = useSmsSync();
   const smsAvailable = smsCaptureAvailable();
@@ -148,7 +146,7 @@ export function DataSourcesScreen({ navigation, route }: Props) {
       <Card padding="rows">
         <ListRow label="Transactions" value={count('statement')} />
         <ListRow label="Last import" value={stats.data ? lastActivityLabel(stat('statement')?.lastAt ?? null) : pending} valueTone="muted" />
-        <ListRow label="Import a statement" onPress={() => tabs.navigate('Tabs', { screen: 'Imports' })} last />
+        <ListRow label="Import a statement" onPress={() => navigation.navigate('Imports')} last />
       </Card>
 
       <SectionLabel label="Added by you" />

@@ -5,6 +5,7 @@ export { AmountKeypad, type AmountKeypadProps } from './AmountKeypad';
 export { AmountText, type AmountTextProps } from './AmountText';
 export { CategoryBar, type CategoryBarProps } from './CategoryBar';
 export { CategoryIcon, type CategoryIconProps } from './CategoryIcon';
+export { CategoryPickRow, type CategoryPickRowProps } from './CategoryPickRow';
 export { CategoryPicker, type CategoryPickerProps } from './CategoryPicker';
 export { DayDots, type DayDot, type DayDotLook } from './DayDots';
 export { DayHeader, type DayHeaderProps } from './DayHeader';

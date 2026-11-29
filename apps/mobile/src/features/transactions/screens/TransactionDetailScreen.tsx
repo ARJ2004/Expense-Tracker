@@ -1,28 +1,32 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { formatISTDateTime } from '@et/domain';
+import { formatINR, formatISTDateTime } from '@et/domain';
 import { AmountText, CategoryPicker, MerchantAvatar, SourceList } from '../../../components';
-import { ApiError, errorMessage, type MainStackParamList } from '../../../lib';
+import { ApiError, errorMessage, showSnackbar, type MainStackParamList } from '../../../lib';
 import { space, useTheme } from '../../../theme';
-import { Button, Card, EmptyState, IconButton, ListRow, Screen, Tag, Text, TopBar } from '../../../ui';
+import { Button, Card, EmptyState, ListRow, Screen, Text, TopBar } from '../../../ui';
 import { accountName } from '../../accounts';
 import { useCategories } from '../../categories';
 import { useAddSheet } from '../add-sheet';
-import { useDeleteTransaction, useRecategorize, useTransaction } from '../hooks';
+import { useDeleteTransaction, useRecategorize, useRestoreTransaction, useTransaction, useUpdateTransaction } from '../hooks';
+import { pickWhen } from '../pick-when';
+import { AccountPicker } from '../components/AccountPicker';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'TransactionDetail'>;
 
-const TYPE_LABEL: Record<string, string> = {
-  expense: 'Expense',
-  income: 'Income',
+/** Shown only when the type says more than Spent / Received does. */
+const OTHER_TYPES: Record<string, string | undefined> = {
   refund: 'Refund',
   transfer: 'Transfer',
   atm_withdrawal: 'ATM withdrawal',
   cash_deposit: 'Cash deposit',
 };
 
-/** Locked mockup "Transaction detail": who, how much, category, facts, every source, actions. */
+/**
+ * Transaction detail: who and how much, then one row per fact, each opening its own picker
+ * (category, account, date) or the edit sheet (payee, amount, note). Delete is immediate, with Undo.
+ */
 export function TransactionDetailScreen({ route, navigation }: Props) {
   const { colors } = useTheme();
   const { id } = route.params;
@@ -33,6 +37,9 @@ export function TransactionDetailScreen({ route, navigation }: Props) {
   const openEdit = useAddSheet((s) => s.openEdit);
   const [picking, setPicking] = useState(false);
   const [applyToAll, setApplyToAll] = useState(true);
+  const [pickingAccount, setPickingAccount] = useState(false);
+  const update = useUpdateTransaction();
+  const restore = useRestoreTransaction();
 
   if (txn.isPending) {
     return (
@@ -58,36 +65,44 @@ export function TransactionDetailScreen({ route, navigation }: Props) {
 
   const t = txn.data;
   const title = t.merchantName ?? t.category.name;
-  const confirmDelete = () =>
-    Alert.alert('Delete this transaction?', 'It will no longer count in your totals.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () =>
-          remove.mutate(id, {
-            onSuccess: () => navigation.goBack(),
-            onError: (e) => Alert.alert('Not deleted', errorMessage(e)),
-          }),
+  const spent = t.direction === 'debit';
+  const needsCategory = spent && t.categorySource === 'default';
+  const patch = (body: { accountId?: string | null; occurredAt?: string }) =>
+    update.mutate({ id, body }, { onError: (e) => showSnackbar({ message: `Not saved: ${errorMessage(e)}` }) });
+  const deleteNow = () =>
+    remove.mutate(id, {
+      onSuccess: () => {
+        navigation.goBack();
+        showSnackbar({
+          message: `${title} deleted`,
+          action: { label: 'Undo', onPress: () => restore.mutate(id, { onError: (e) => showSnackbar({ message: `Not undone: ${errorMessage(e)}` }) }) },
+        });
       },
-    ]);
+      onError: (e) => showSnackbar({ message: `Not deleted: ${errorMessage(e)}` }),
+    });
 
   return (
     <Screen>
-      <TopBar title="Transaction" onBack={navigation.goBack} action={<IconButton icon="edit" accessibilityLabel="Edit" onPress={() => openEdit(t)} />} />
+      <TopBar title={spent ? 'Spent' : 'Received'} onBack={navigation.goBack} />
       <View style={styles.hero}>
         <MerchantAvatar name={title} size="lg" />
-        <Text variant="heading">
-          {title}
-        </Text>
+        <Text variant="heading">{title}</Text>
         <AmountText paise={t.amountPaise} direction={t.direction} variant="hero" decimals="always" />
-        <Tag label={t.category.name} />
       </View>
       <Card padding="rows">
-        <ListRow variant="detail" label="Account" value={t.account ? accountName(t.account) : 'No account'} />
-        <ListRow variant="detail" label="Date" value={formatISTDateTime(new Date(t.occurredAt))} />
-        <ListRow variant="detail" label="Type" value={`${t.direction === 'debit' ? 'Debit' : 'Credit'} · ${TYPE_LABEL[t.type] ?? t.type}`} />
-        <ListRow variant="detail" label="Note" value={t.note ?? '—'} last />
+        <ListRow
+          variant="detail"
+          label="Category"
+          value={needsCategory ? 'Other · pick one' : t.category.name}
+          valueTone={needsCategory ? 'accent' : undefined}
+          onPress={() => setPicking(true)}
+        />
+        <ListRow variant="detail" label="Account" value={t.account ? accountName(t.account) : 'No account'} onPress={() => setPickingAccount(true)} />
+        <ListRow variant="detail" label="Date" value={formatISTDateTime(new Date(t.occurredAt))} onPress={() => pickWhen(t.occurredAt, (occurredAt) => patch({ occurredAt }))} />
+        <ListRow variant="detail" label={spent ? 'Paid to' : 'Received from'} value={t.merchantName ?? 'Add'} valueTone={t.merchantName ? undefined : 'accent'} onPress={() => openEdit(t)} />
+        <ListRow variant="detail" label="Amount" value={formatINR(t.amountPaise, { symbol: false })} onPress={() => openEdit(t)} />
+        {OTHER_TYPES[t.type] && <ListRow variant="detail" label="Type" value={OTHER_TYPES[t.type]} />}
+        <ListRow variant="detail" label="Note" value={t.note ?? 'Add a note'} valueTone={t.note ? undefined : 'accent'} onPress={() => openEdit(t)} last />
       </Card>
       <SourceList sources={t.sources} />
       {recategorize.error && (
@@ -100,14 +115,7 @@ export function TransactionDetailScreen({ route, navigation }: Props) {
           {`Also moved ${recategorize.data.updatedCount} other ${title} ${recategorize.data.updatedCount === 1 ? 'transaction' : 'transactions'}.`}
         </Text>
       )}
-      <View style={styles.actions}>
-        <View style={styles.action}>
-          <Button block variant="secondary" label="Change category" loading={recategorize.isPending} onPress={() => setPicking(true)} />
-        </View>
-        <View style={styles.action}>
-          <Button block variant="danger" label="Delete" loading={remove.isPending} onPress={confirmDelete} />
-        </View>
-      </View>
+      <Button variant="text" label={remove.isPending ? 'Deleting…' : 'Delete transaction'} disabled={remove.isPending} onPress={deleteNow} />
       <CategoryPicker
         visible={picking}
         categories={categories.data ?? []}
@@ -118,15 +126,14 @@ export function TransactionDetailScreen({ route, navigation }: Props) {
           setPicking(false);
           const applyToMerchant = Boolean(t.merchantName) && applyToAll;
           // Same category still counts with "apply to all": it fixes the merchant's other rows.
-          if (categoryId !== t.category.id || applyToMerchant) recategorize.mutate({ id, categoryId, applyToMerchant });
+          if (categoryId !== t.category.id || applyToMerchant || needsCategory) recategorize.mutate({ id, categoryId, applyToMerchant });
         }}
       />
+      <AccountPicker visible={pickingAccount} value={t.account?.id ?? null} onSelect={(accountId) => patch({ accountId })} onClose={() => setPickingAccount(false)} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: space.xs, paddingTop: space.md, paddingBottom: space.xs },
-  actions: { flexDirection: 'row', gap: space.sm },
-  action: { flex: 1 },
 });

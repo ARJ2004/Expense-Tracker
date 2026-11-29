@@ -45,3 +45,19 @@ it('sends an empty body when income was skipped', async () => {
   await waitFor(() => expect(result.current.isSuccess).toBe(true));
   expect(bodies[0]).toEqual({});
 });
+
+it.each([
+  ['sms', 'DataSources'],
+  ['statement', 'Imports'],
+  ['manual', 'Home'],
+] as const)('after choosing %s, opens %s first', async (source, landing) => {
+  const { useLandingTab } = require('../src/features/onboarding/draft') as typeof import('../src/features/onboarding/draft');
+  useOnboardingDraft.getState().setSource(source);
+  const { result } = await renderHook(() => useCompleteOnboarding(), { wrapper });
+  await act(async () => {
+    result.current.mutate();
+  });
+  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  expect(useLandingTab.getState().take()).toBe(landing);
+  expect(useLandingTab.getState().take()).toBe('Home');
+});

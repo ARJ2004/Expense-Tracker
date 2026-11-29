@@ -32,3 +32,8 @@ export function heroFigures(s: DashboardSummary, isCurrentMonth: boolean, monthN
 export function barRatio(spendPaise: number, largestPaise: number): number {
   return largestPaise > 0 ? spendPaise / largestPaise : 0;
 }
+
+/** A category's whole-number share of the month's spend, for "21% of spend". */
+export function sharePercent(spendPaise: number, totalPaise: number): number {
+  return totalPaise > 0 ? Math.round((spendPaise * 100) / totalPaise) : 0;
+}

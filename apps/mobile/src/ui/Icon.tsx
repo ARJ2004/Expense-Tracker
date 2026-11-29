@@ -34,6 +34,10 @@ const paths = {
   transfer: ['M7 7h13l-3-3', 'M17 17H4l3 3'],
   income: ['M12 4v14', 'M6 12l6 6 6-6'],
   other: [],
+  plan: [],
+  people: ['M2.5 20a6.5 6.5 0 0 1 13 0', 'M16 4.5a3.5 3.5 0 0 1 0 7', 'M18 14.5a6.5 6.5 0 0 1 3.5 5.5'],
+  check: ['m5 12 5 5L20 7'],
+  calendar: ['M4 6h16v14H4z', 'M4 10h16', 'M8 3v4M16 3v4'],
 } as const;
 
 const circles: Partial<Record<IconName, Array<[number, number, number]>>> = {
@@ -48,6 +52,12 @@ const circles: Partial<Record<IconName, Array<[number, number, number]>>> = {
     [9, 19, 1.5],
     [17, 19, 1.5],
   ],
+  plan: [
+    [12, 12, 9],
+    [12, 12, 5],
+    [12, 12, 1],
+  ],
+  people: [[9, 8, 3.5]],
   other: [
     [6, 12, 1.5],
     [12, 12, 1.5],
@@ -71,7 +81,7 @@ export function Icon({ name, color, size = 22, strokeWidth = 1.8 }: IconProps) {
         <Path key={d} d={d} />
       ))}
       {circles[name]?.map(([cx, cy, r]) => (
-        <Circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} />
+        <Circle key={`${cx}-${cy}-${r}`} cx={cx} cy={cy} r={r} />
       ))}
     </Svg>
   );

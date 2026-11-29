@@ -8,11 +8,11 @@ import { Chip } from '../../../ui';
 export interface QuickFiltersProps {
   filters: LedgerFilters;
   onChange: (filters: LedgerFilters) => void;
-  /** Category shortcuts after All / Debits / Credits (the user's most used). */
+  /** Category shortcuts after All / Spent / Received (the user's most used). */
   categories: readonly Category[];
 }
 
-/** The chip row under search (locked Transactions mockup): All, Debits, Credits, then categories. */
+/** The chip row under search (locked Transactions mockup): All, Spent, Received, then categories. */
 export function QuickFilters({ filters, onChange, categories }: QuickFiltersProps) {
   const only = filters.categoryIds?.length === 1 ? filters.categoryIds[0] : undefined;
   const all = !filters.direction && !filters.categoryIds?.length;
@@ -21,8 +21,8 @@ export function QuickFilters({ filters, onChange, categories }: QuickFiltersProp
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row} style={styles.strip}>
       <Chip label="All" selected={all} onPress={() => onChange({ ...filters, direction: undefined, categoryIds: undefined })} />
-      <Chip label="Debits" selected={filters.direction === 'debit'} onPress={() => direction('debit')} />
-      <Chip label="Credits" selected={filters.direction === 'credit'} onPress={() => direction('credit')} />
+      <Chip label="Spent" selected={filters.direction === 'debit'} onPress={() => direction('debit')} />
+      <Chip label="Received" selected={filters.direction === 'credit'} onPress={() => direction('credit')} />
       {categories.map((c) => (
         <Chip key={c.id} label={c.name} selected={only === c.id} onPress={() => category(c.id)} />
       ))}

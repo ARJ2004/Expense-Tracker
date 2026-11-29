@@ -3,9 +3,9 @@ import { Alert, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { formatISTDate, toPaise } from '@et/domain';
 import { AmountField, HeroCard } from '../../../components';
-import { errorMessage, type MainStackParamList } from '../../../lib';
+import { errorMessage, showSnackbar, type MainStackParamList } from '../../../lib';
 import { space } from '../../../theme';
-import { Button, Card, IconButton, ListRow, SectionLabel, Text, Screen, Toggle, TopBar } from '../../../ui';
+import { BottomSheet, Button, Card, IconButton, ListRow, SectionLabel, Text, Screen, Toggle, TopBar } from '../../../ui';
 import { Celebration } from '../components/Celebration';
 import { StreakDots } from '../components/StreakDots';
 import { useContribute, useDeleteGoal, useGoal, useRemoveContribution, useUpdateGoal } from '../hooks';
@@ -30,6 +30,8 @@ export function GoalDetailScreen({ navigation, route }: Props) {
   const [digits, setDigits] = useState('');
   const [yesterday, setYesterday] = useState(false);
   const [celebrate, setCelebrate] = useState<string | null>(null);
+  /** A "Put aside" row opened to take it back; a tap never deletes on its own. */
+  const [openRow, setOpenRow] = useState<{ id: string; amountPaise: number; day: string } | null>(null);
 
   const g = goal.data;
   if (!g) {
@@ -61,11 +63,14 @@ export function GoalDetailScreen({ navigation, route }: Props) {
         onError: (e) => Alert.alert('Not saved', errorMessage(e)),
       },
     );
-  const confirmTakeBack = (contributionId: string, amountPaise: number, day: string) =>
-    Alert.alert(`Take back ${rupees(amountPaise)}?`, `Saved on ${dayLabel(day)}. Your streak and progress are worked out again.`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Take back', style: 'destructive', onPress: () => takeBack.mutate(contributionId, { onError: (e) => Alert.alert('Not changed', errorMessage(e)) }) },
-    ]);
+  const takeBackNow = (c: { id: string; amountPaise: number }) =>
+    takeBack.mutate(c.id, {
+      onSuccess: () => {
+        setOpenRow(null);
+        showSnackbar({ message: `${rupees(c.amountPaise)} taken back` });
+      },
+      onError: (e) => Alert.alert('Not changed', errorMessage(e)),
+    });
   const confirmDelete = () =>
     Alert.alert(`Delete ${g.name}?`, 'The goal and everything put aside for it are removed. This can’t be undone.', [
       { text: 'Cancel', style: 'cancel' },
@@ -136,7 +141,7 @@ export function GoalDetailScreen({ navigation, route }: Props) {
                 label={dayLabel(c.day)}
                 value={rupees(c.amountPaise)}
                 variant="detail"
-                onPress={() => confirmTakeBack(c.id, c.amountPaise, c.day)}
+                onPress={() => setOpenRow(c)}
                 last={i === g.contributions.length - 1}
               />
             ))}
@@ -152,6 +157,14 @@ export function GoalDetailScreen({ navigation, route }: Props) {
         )}
         <ListRow label="Delete goal" tone="danger" onPress={confirmDelete} last />
       </Card>
+
+      <BottomSheet visible={openRow !== null} onClose={() => setOpenRow(null)} title={openRow ? `${rupees(openRow.amountPaise)} on ${dayLabel(openRow.day)}` : ''}>
+        <Text variant="secondary" tone="muted">
+          Taking it back lowers what's saved for {g.name}. Your streak and progress are worked out again.
+        </Text>
+        <Button block variant="danger" label={openRow ? `Take back ${rupees(openRow.amountPaise)}` : 'Take back'} loading={takeBack.isPending} onPress={() => openRow && takeBackNow(openRow)} />
+        <Button variant="text" label="Keep it" onPress={() => setOpenRow(null)} />
+      </BottomSheet>
 
       <Celebration milestone={celebrate} goalName={g.name} onDone={() => setCelebrate(null)} />
     </Screen>

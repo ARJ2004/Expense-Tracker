@@ -200,16 +200,16 @@ function EditGroupForm({ group, navigation }: { group: GroupDetail; navigation: 
     if (!m.joined) return { icon: 'close', label: `Remove ${m.name}`, onPress: () => removeMember.mutate(m.id, { onError: failed('Can’t remove them') }) };
     return group.isOwner ? { icon: 'settings', label: `Options for ${m.name}`, onPress: () => ownerOptions(m) } : undefined;
   };
-  const archive = () => update.mutate({ archived: !group.archived }, { onSuccess: () => navigation.navigate('Groups'), onError: failed('Not changed') });
+  const archive = () => update.mutate({ archived: !group.archived }, { onSuccess: () => navigation.navigate('Tabs', { screen: 'Groups' }), onError: failed('Not changed') });
   const confirmLeave = () =>
     Alert.alert(`Leave ${group.name}?`, 'You stop seeing this group. Your name and what you paid stay, so nobody’s balance changes.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Leave', style: 'destructive', onPress: () => leave.mutate(undefined, { onSuccess: () => navigation.navigate('Groups'), onError: failed('Couldn’t leave') }) },
+      { text: 'Leave', style: 'destructive', onPress: () => leave.mutate(undefined, { onSuccess: () => navigation.navigate('Tabs', { screen: 'Groups' }), onError: failed('Couldn’t leave') }) },
     ]);
   const confirmDelete = () =>
     Alert.alert(`Delete ${group.name}?`, 'It’s removed for everyone in it, with its expenses and payments. This can’t be undone.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => remove.mutate(undefined, { onSuccess: () => navigation.navigate('Groups'), onError: failed('Not deleted') }) },
+      { text: 'Delete', style: 'destructive', onPress: () => remove.mutate(undefined, { onSuccess: () => navigation.navigate('Tabs', { screen: 'Groups' }), onError: failed('Not deleted') }) },
     ]);
 
   return (

@@ -11,7 +11,7 @@ export interface SegmentedControlProps<T extends string> {
   accessibilityLabel: string;
 }
 
-/** Equal-width pill segments; the selected one uses the chip-on colours (Debit / Credit). */
+/** Equal-width pill segments; the selected one uses the chip-on colours (Spent / Received). */
 export function SegmentedControl<T extends string>({ options, value, onChange, accessibilityLabel }: SegmentedControlProps<T>) {
   const { colors } = useTheme();
   return (

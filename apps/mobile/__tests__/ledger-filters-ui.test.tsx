@@ -117,7 +117,7 @@ describe('QuickFilters', () => {
     const onChange = jest.fn();
     const { rerender } = await wrap(<QuickFilters filters={{}} onChange={onChange} categories={[FOOD]} />);
     expect(screen.getByRole('radio', { name: 'All' })).toBeSelected();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Debits' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Spent' }));
     expect(onChange).toHaveBeenLastCalledWith({ direction: 'debit' });
     await fireEvent.press(screen.getByRole('radio', { name: 'Food & Dining' }));
     expect(onChange).toHaveBeenLastCalledWith({ categoryIds: [FOOD.id] });
@@ -130,7 +130,7 @@ describe('QuickFilters', () => {
       </SafeAreaProvider>,
     );
     expect(screen.getByRole('radio', { name: 'All' })).not.toBeSelected();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Debits' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Spent' }));
     expect(onChange).toHaveBeenLastCalledWith({ direction: undefined, categoryIds: [FOOD.id] });
     await fireEvent.press(screen.getByRole('radio', { name: 'All' }));
     expect(onChange).toHaveBeenLastCalledWith({ direction: undefined, categoryIds: undefined });

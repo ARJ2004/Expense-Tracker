@@ -30,16 +30,21 @@ function renderTabs() {
 describe('RootTabs', () => {
   it('labels every tab and marks Home as selected first', async () => {
     await renderTabs();
-    for (const name of ['Home', 'Transactions', 'Imports', 'Settings']) {
+    for (const name of ['Home', 'Transactions', 'Plan', 'Groups']) {
       expect(await screen.findByRole('tab', { name })).toBeTruthy();
     }
+    // Each tab shows a caption under its icon; Transactions reads "Activity".
+    for (const caption of ['Home', 'Activity', 'Plan', 'Groups']) expect(screen.getByText(caption)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add transaction' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Home' }).props.accessibilityState).toEqual({ selected: true });
   });
 
-  it('switches to Settings and shows the API status line', async () => {
+  it('switches to Plan, which links to budgets and the streak', async () => {
     await renderTabs();
-    await fireEvent.press(await screen.findByRole('tab', { name: 'Settings' }));
-    expect(await screen.findByText('Altus debug · API online')).toBeTruthy();
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Plan' }));
+    expect(await screen.findByRole('header', { name: 'Plan' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Budgets/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Streak and badges/ })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Plan' }).props.accessibilityState).toEqual({ selected: true });
   });
 });

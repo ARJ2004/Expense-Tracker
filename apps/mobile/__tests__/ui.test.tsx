@@ -70,3 +70,32 @@ describe('ListRow', () => {
     expect(screen.getByText('ok · v0.0.1')).toBeTruthy();
   });
 });
+
+describe('Snackbar', () => {
+  const { Snackbar } = require('../src/ui') as typeof import('../src/ui');
+  it.each(['light', 'dark'] as const)('shows the message with its actions (%s)', async (scheme) => {
+    const undo = jest.fn();
+    const view = jest.fn();
+    await wrap(<Snackbar message="₹240 · Food added" action={{ label: 'Undo', onPress: undo }} secondary={{ label: 'View', onPress: view }} bottom={100} />, scheme);
+    expect(screen.getByText('₹240 · Food added')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'View' }));
+    expect(undo).toHaveBeenCalledTimes(1);
+    expect(view).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useSnackbar', () => {
+  const { useSnackbar, showSnackbar } = require('../src/lib/snackbar') as typeof import('../src/lib/snackbar');
+  it('runs onTimeout only when a message leaves unanswered, including when replaced', () => {
+    const first = jest.fn();
+    const second = jest.fn();
+    showSnackbar({ message: 'one', onTimeout: first });
+    showSnackbar({ message: 'two', onTimeout: second });
+    expect(first).toHaveBeenCalledTimes(1);
+    const { current, dismiss } = useSnackbar.getState();
+    dismiss(current!.id);
+    expect(second).not.toHaveBeenCalled();
+    expect(useSnackbar.getState().current).toBeNull();
+  });
+});

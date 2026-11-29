@@ -10,13 +10,15 @@ export interface FieldRowProps {
   placeholder: string;
   maxLength: number;
   last?: boolean;
+  /** Opens the keyboard straight away (the Add sheet shows the row only when asked). */
+  autoFocus?: boolean;
 }
 
 /**
  * A ListRow-shaped row with an inline text input on the right (Paid to, Note).
  * Feature-local: only the Add sheet needs typing inside a row.
  */
-export function FieldRow({ label, value, onChangeText, placeholder, maxLength, last = false }: FieldRowProps) {
+export function FieldRow({ label, value, onChangeText, placeholder, maxLength, last = false, autoFocus = false }: FieldRowProps) {
   const { colors } = useTheme();
   return (
     <View style={[styles.row, !last && { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth }]}>
@@ -24,6 +26,7 @@ export function FieldRow({ label, value, onChangeText, placeholder, maxLength, l
       <TextInput
         accessibilityLabel={label}
         value={value}
+        autoFocus={autoFocus}
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={colors.textMuted}

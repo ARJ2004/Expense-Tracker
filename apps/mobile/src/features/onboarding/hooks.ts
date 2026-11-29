@@ -21,7 +21,8 @@ export function useCompleteOnboarding() {
       return data;
     },
     onSuccess: (me) => {
-      useLandingTab.getState().set(useOnboardingDraft.getState().source === 'statement' ? 'Imports' : 'Home');
+      const source = useOnboardingDraft.getState().source;
+      useLandingTab.getState().set(source === 'statement' ? 'Imports' : source === 'sms' ? 'DataSources' : 'Home');
       reset();
       setUser(me);
     },

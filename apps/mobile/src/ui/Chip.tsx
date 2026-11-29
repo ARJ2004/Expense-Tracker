@@ -11,18 +11,23 @@ export interface ChipProps {
   renderIcon?: (color: string) => React.ReactNode;
   /** Part of a several-choice set: announced as a checkbox instead of a radio. */
   multiple?: boolean;
+  /** An action, not a choice (a balance to settle, "Import a statement"): announced as a button. */
+  asButton?: boolean;
+  /** Read out instead of the label. */
+  accessibilityLabel?: string;
 }
 
 const HEIGHT = 36;
 const SLOP = (touchTarget - HEIGHT) / 2;
 
 /** Pill toggle. Selected: navy with white text (light), emerald with navy text (dark). 44 px touch area. */
-export function Chip({ label, selected = false, onPress, renderIcon, multiple = false }: ChipProps) {
+export function Chip({ label, selected = false, onPress, renderIcon, multiple = false, asButton = false, accessibilityLabel }: ChipProps) {
   const { colors } = useTheme();
   return (
     <Pressable
-      accessibilityRole={multiple ? 'checkbox' : 'radio'}
-      accessibilityState={{ selected, checked: selected }}
+      accessibilityRole={asButton ? 'button' : multiple ? 'checkbox' : 'radio'}
+      accessibilityState={asButton ? undefined : { selected, checked: selected }}
+      accessibilityLabel={accessibilityLabel}
       hitSlop={{ top: SLOP, bottom: SLOP }}
       onPress={onPress}
       style={[

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { IncomeFrequency } from '@et/api-client';
 
-export type FirstSource = 'statement' | 'manual';
+export type FirstSource = 'sms' | 'statement' | 'manual';
 
 interface OnboardingDraft {
   /** Whole rupees as typed; "" when skipped. */
@@ -27,11 +27,14 @@ export const useOnboardingDraft = create<OnboardingDraft>((set) => ({
   reset: () => set(empty),
 }));
 
+/** Where the app opens right after onboarding. */
+export type Landing = 'Home' | 'Imports' | 'DataSources';
+
 /**
- * The tab the app opens on right after onboarding: Imports when the user chose "Import a
- * statement", so the first thing they see is the upload card. Read once by the tabs.
+ * Where the app opens right after onboarding: Imports for "Import a statement", Data sources
+ * (with the SMS disclosure) for "Read bank SMS", else Home. Read once by the tabs.
  */
-export const useLandingTab = create<{ tab: 'Home' | 'Imports'; take: () => 'Home' | 'Imports'; set: (tab: 'Home' | 'Imports') => void }>((set, get) => ({
+export const useLandingTab = create<{ tab: Landing; take: () => Landing; set: (tab: Landing) => void }>((set, get) => ({
   tab: 'Home',
   take: () => {
     const { tab } = get();

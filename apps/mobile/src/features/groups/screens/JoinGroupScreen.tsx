@@ -45,7 +45,7 @@ export function JoinGroupScreen({ navigation, route }: Props) {
         <EmptyState
           title={gone ? 'This link doesn’t work any more' : 'Couldn’t open the link'}
           message={gone ? 'It was turned off or the group was deleted. Ask the person who sent it for a new one.' : errorMessage(preview.error)}
-          actions={gone ? [{ label: 'Go to Groups', onPress: () => navigation.replace('Groups') }] : [{ label: 'Try again', onPress: () => preview.refetch() }]}
+          actions={gone ? [{ label: 'Go to Groups', onPress: () => navigation.navigate('Tabs', { screen: 'Groups' }) }] : [{ label: 'Try again', onPress: () => preview.refetch() }]}
         />
       </Screen>
     );
