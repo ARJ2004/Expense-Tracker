@@ -176,7 +176,11 @@ describe('rewards and notifications', () => {
   it('celebrates a goal milestone with one push', async () => {
     const goal = (await http().post('/v1/goals').set(bearer(asha)).send({ name: 'Trip', emoji: '🏖️', targetPaise: 100_000, targetDay: addDays(today, 10) }).expect(201)).body;
     await http().post(`/v1/goals/${goal.id}/contributions`).set(bearer(asha)).send({ amountPaise: 60_000 }).expect(201);
-    const box = await eventually(inbox, (b) => b.items.some((i) => i.type === 'goal_milestone'));
+    // The milestone push and the badge push arrive through separate domain events, so wait for both.
+    const box = await eventually(
+      inbox,
+      (b) => b.items.some((i) => i.type === 'goal_milestone') && b.items.some((i) => i.title === '🌱 Badge unlocked: Saver'),
+    );
     expect(box.items.filter((i) => i.type === 'goal_milestone').map((i) => i.title)).toEqual(['🏖️ Trip: 50% saved']);
     expect(box.items.some((i) => i.title === '🌱 Badge unlocked: Saver')).toBe(true);
   });
