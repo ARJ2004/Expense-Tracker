@@ -16,9 +16,9 @@ export function openNotificationTarget(navigation: Pick<NavigationProp<MainStack
     case 'Transaction':
       return data.id ? navigation.navigate('TransactionDetail', { id: data.id }) : undefined;
     case 'Group':
-      return data.id ? navigation.navigate('GroupDetail', { id: data.id }) : navigation.navigate('Groups');
+      return data.id ? navigation.navigate('GroupDetail', { id: data.id }) : navigation.navigate('Tabs', { screen: 'Groups' });
     case 'Groups':
-      return navigation.navigate('Groups');
+      return navigation.navigate('Tabs', { screen: 'Groups' });
     case 'Home':
       return navigation.navigate('Tabs');
     default:

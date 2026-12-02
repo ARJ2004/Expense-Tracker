@@ -3526,6 +3526,15 @@
             }
           },
           {
+            "name": "needsCategory",
+            "required": false,
+            "in": "query",
+            "description": "Only spends no rule could categorize (sitting in Other)",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "cursor",
             "required": false,
             "in": "query",
@@ -3670,6 +3679,43 @@
           }
         ],
         "summary": "Categories the user picked most recently",
+        "tags": [
+          "transactions"
+        ]
+      }
+    },
+    "/v1/transactions/review-summary": {
+      "get": {
+        "operationId": "getReviewSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSummaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Counts for the Home \"To review\" card",
         "tags": [
           "transactions"
         ]
@@ -3923,6 +3969,62 @@
           }
         ],
         "summary": "Change category; applyToMerchant saves a merchant rule and moves the other rows",
+        "tags": [
+          "transactions"
+        ]
+      }
+    },
+    "/v1/transactions/{id}/restore": {
+      "post": {
+        "operationId": "restoreTransaction",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, not deleted, or deleted too long ago",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Undo a delete made in the last few minutes",
         "tags": [
           "transactions"
         ]
@@ -7182,6 +7284,18 @@
         },
         "required": [
           "ids"
+        ]
+      },
+      "ReviewSummaryDto": {
+        "type": "object",
+        "properties": {
+          "needsCategoryCount": {
+            "type": "integer",
+            "description": "Spends no rule could categorize; they sit in Other until the user picks one"
+          }
+        },
+        "required": [
+          "needsCategoryCount"
         ]
       },
       "UpdateTransactionDto": {

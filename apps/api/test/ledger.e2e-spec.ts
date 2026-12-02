@@ -215,6 +215,20 @@ describe('ledger: categories, accounts, transactions', () => {
       expect((await http().get('/v1/transactions/recent').set(bearer(asha))).body.items).toEqual([]);
     });
 
+    it('undoes a recent delete for its owner only, and not an old one', async () => {
+      const t = await add(asha).expect(201);
+      await http().post(`/v1/transactions/${t.body.id}/restore`).set(bearer(asha)).expect(404);
+      await http().delete(`/v1/transactions/${t.body.id}`).set(bearer(asha)).expect(204);
+      await http().post(`/v1/transactions/${t.body.id}/restore`).set(bearer(ravi)).expect(404);
+      const back = await http().post(`/v1/transactions/${t.body.id}/restore`).set(bearer(asha)).expect(200);
+      expect(back.body.id).toBe(t.body.id);
+      await http().get(`/v1/transactions/${t.body.id}`).set(bearer(asha)).expect(200);
+
+      await http().delete(`/v1/transactions/${t.body.id}`).set(bearer(asha)).expect(204);
+      await app.get(PrismaService).transaction.update({ where: { id: t.body.id }, data: { deletedAt: new Date(Date.now() - 60 * 60_000) } });
+      await http().post(`/v1/transactions/${t.body.id}/restore`).set(bearer(asha)).expect(404);
+    });
+
     it("404s for another user's transaction", async () => {
       const t = await add(asha).expect(201);
       await http().get(`/v1/transactions/${t.body.id}`).set(bearer(ravi)).expect(404);

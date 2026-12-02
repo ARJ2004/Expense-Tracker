@@ -42,6 +42,7 @@ let summaryOverride: Partial<Record<string, unknown>> = {};
     return json(200, summary(month, summaryOverride));
   }
   if (path === '/v1/transactions/recent') return json(200, { items: [] });
+  if (path === '/v1/transactions/review-summary') return json(200, { needsCategoryCount: 3 });
   if (path === '/v1/me' && req.method === 'PATCH') {
     return json(200, { ...ME, ...(body as object) });
   }
@@ -148,8 +149,9 @@ describe('HomeScreen', () => {
     expect(screen.getByText('56% used')).toBeTruthy();
     expect(screen.getByText('75,000')).toBeTruthy();
     expect(screen.getByText('32,820')).toBeTruthy();
-    expect(screen.getByLabelText('Rent, ₹18,000')).toBeTruthy();
-    expect(screen.getByLabelText('Food & Dining, ₹9,840')).toBeTruthy();
+    // Each bar carries its share of the month and keeps its own category colour.
+    expect(screen.getByLabelText(/^Rent, ₹18,000, \d+% of spend$/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Food & Dining, ₹9,840, \d+% of spend$/)).toBeTruthy();
     expect(summaryMonths).toEqual([current]);
     // No arrow into the future.
     expect(screen.queryByLabelText(`Show ${monthLabel(shiftMonth(current, 1), year)}`)).toBeNull();
@@ -160,11 +162,26 @@ describe('HomeScreen', () => {
     await screen.findByText('₹42,180');
     const previous = shiftMonth(current, -1);
     await fireEvent.press(screen.getByLabelText(`Show ${monthLabel(previous, year)}`));
-    expect(await screen.findByText(`Your ${monthLabel(previous, year)}`)).toBeTruthy();
+    expect(await screen.findByRole('header', { name: monthLabel(previous, 0) })).toBeTruthy();
     await waitFor(() => expect(summaryMonths).toContain(previous));
     expect(await screen.findByText(`Spent in ${monthLabel(previous, year)}`)).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText(`Show ${monthLabel(current, year)}`));
-    expect(await screen.findByText(`Your ${monthLabel(current, year)}`)).toBeTruthy();
+    expect(screen.getByText("Today's allowance and your goals show on the current month.")).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: `Back to ${monthLabel(current, year).slice(0, 3)}` }));
+    expect(await screen.findByRole('header', { name: monthLabel(current, 0) })).toBeTruthy();
+  });
+
+  it('asks for the spends still in Other and opens the review queue', async () => {
+    await render(providers(<HomeScreen />));
+    expect(await screen.findByText('3 to review')).toBeTruthy();
+    expect(screen.getByText('3 spends need a category')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Review all 3' }));
+    expect(mockNavigate).toHaveBeenCalledWith('Review');
+  });
+
+  it('opens Settings from the avatar', async () => {
+    await render(providers(<HomeScreen />));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Profile and settings' }));
+    expect(mockNavigate).toHaveBeenCalledWith('Settings');
   });
 
   it('opens the full list from See all', async () => {

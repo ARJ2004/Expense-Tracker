@@ -41,6 +41,8 @@ export function ledgerWhere(userId: string, f: LedgerFilters): Prisma.Transactio
     ...(f.accountId && { accountId: f.accountId }),
     ...(f.categoryIds?.length && { categoryId: { in: f.categoryIds } }),
     ...(f.source && { sources: { some: { source: f.source } } }),
+    // The default rule only ever puts spends in Other; any other source means a rule or the user chose.
+    ...(f.needsCategory && { direction: 'debit' as const, categorySource: 'default' as const }),
     ...(and.length > 0 && { AND: and }),
   };
 }

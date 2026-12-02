@@ -81,6 +81,11 @@ export class TransactionSummaryListDto {
   items: TransactionSummaryDto[];
 }
 
+export class ReviewSummaryDto {
+  @ApiProperty({ type: 'integer', description: 'Spends no rule could categorize; they sit in Other until the user picks one' })
+  needsCategoryCount: number;
+}
+
 export class RecentCategoriesDto {
   @ApiProperty({ type: [String], description: 'Category ids the user picked most recently, newest first' })
   ids: string[];

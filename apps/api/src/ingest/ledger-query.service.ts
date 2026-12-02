@@ -122,6 +122,12 @@ export class LedgerQueryService {
     return rows.map(toSummary);
   }
 
+  /** What Home's "To review" card counts: spends still waiting for a category. */
+  async reviewSummary(userId: string): Promise<{ needsCategoryCount: number }> {
+    const needsCategoryCount = await this.prisma.transaction.count({ where: ledgerWhere(userId, { needsCategory: true }) });
+    return { needsCategoryCount };
+  }
+
   /** Categories the user picked themselves, most recently used first (for the Add sheet chips). */
   async recentCategoryIds(userId: string, limit = 8): Promise<string[]> {
     const groups = await this.prisma.transaction.groupBy({

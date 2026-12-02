@@ -5,13 +5,13 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ImportStatusRow, UploadDropZone } from '../../../components';
 import { errorMessage, type MainStackParamList } from '../../../lib';
 import { useTheme } from '../../../theme';
-import { Card, EmptyState, Screen, Text } from '../../../ui';
+import { Card, EmptyState, Screen, Text, TopBar } from '../../../ui';
 import { lastSyncLabel, smsCaptureAvailable, useSmsCapture } from '../../sms';
 import { useImports, useUploadImport } from '../hooks';
 import { importSubtitle, importTag, needsPassword } from '../labels';
 import { pickStatement } from '../pick-file';
 
-/** Locked mockup "Imports": upload card, the Bank SMS source (Android), then recent imports. */
+/** Locked mockup "Imports", now opened from the Add sheet and Data sources: upload card, the Bank SMS source (Android), then recent imports. */
 export function ImportsScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackParamList>>();
@@ -43,7 +43,8 @@ export function ImportsScreen() {
 
   const items = imports.data ?? [];
   return (
-    <Screen title="Imports" withTabBar>
+    <Screen>
+      <TopBar title="Import a statement" onBack={navigation.goBack} />
       <UploadDropZone onChoose={choose} loading={upload.isPending} error={pickError ?? (upload.error ? errorMessage(upload.error) : null)} />
       {smsCaptureAvailable() && (
         <Card padding="rows">

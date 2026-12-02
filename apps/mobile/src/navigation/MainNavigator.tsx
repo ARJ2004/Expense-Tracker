@@ -9,19 +9,19 @@ import {
   GroupExpenseFormScreen,
   GroupFormScreen,
   GroupHistoryScreen,
-  GroupsScreen,
   JoinGroupScreen,
   useOpenPendingJoin,
 } from '../features/groups';
 import { CategorySpendScreen } from '../features/home';
-import { ImportReviewScreen } from '../features/imports';
+import { ImportReviewScreen, ImportsScreen } from '../features/imports';
 import { NotificationSettingsScreen, NotificationsScreen, openNotificationTarget, usePushRegistration } from '../features/notifications';
 import { RewardsScreen } from '../features/rewards';
-import { CategoriesScreen, DeleteAccountScreen, IncomeScreen } from '../features/settings';
+import { CategoriesScreen, DeleteAccountScreen, IncomeScreen, SettingsScreen } from '../features/settings';
 import { DataSourcesScreen, useSmsForegroundSync } from '../features/sms';
-import { AddTransactionSheet, TransactionDetailScreen } from '../features/transactions';
+import { AddTransactionSheet, ReviewScreen, TransactionDetailScreen } from '../features/transactions';
 import type { MainStackParamList } from '../lib';
 import { RootTabs } from './RootTabs';
+import { SnackbarHost } from './SnackbarHost';
 
 const Stack = createNativeStackNavigator<MainStackParamList>();
 
@@ -42,6 +42,9 @@ export function MainNavigator() {
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Tabs" component={RootTabs} />
         <Stack.Screen name="TransactionDetail" component={TransactionDetailScreen} />
+        <Stack.Screen name="Settings" component={SettingsScreen} />
+        <Stack.Screen name="Imports" component={ImportsScreen} />
+        <Stack.Screen name="Review" component={ReviewScreen} />
         <Stack.Screen name="Accounts" component={AccountsScreen} />
         <Stack.Screen name="ImportReview" component={ImportReviewScreen} />
         <Stack.Screen name="DataSources" component={DataSourcesScreen} />
@@ -52,7 +55,6 @@ export function MainNavigator() {
         <Stack.Screen name="Goals" component={GoalsScreen} />
         <Stack.Screen name="GoalDetail" component={GoalDetailScreen} />
         <Stack.Screen name="GoalForm" component={GoalFormScreen} />
-        <Stack.Screen name="Groups" component={GroupsScreen} />
         <Stack.Screen name="GroupDetail" component={GroupDetailScreen} />
         <Stack.Screen name="GroupForm" component={GroupFormScreen} />
         <Stack.Screen name="GroupExpenseForm" component={GroupExpenseFormScreen} />
@@ -64,8 +66,10 @@ export function MainNavigator() {
         <Stack.Screen name="NotificationSettings" component={NotificationSettingsScreen} />
       </Stack.Navigator>
       <AddTransactionSheet
-        onSaved={(txn) => navigation.navigate('Main', { screen: 'TransactionDetail', params: { id: txn.id } })}
+        onView={(txn) => navigation.navigate('Main', { screen: 'TransactionDetail', params: { id: txn.id } })}
+        onImport={() => navigation.navigate('Main', { screen: 'Imports' })}
       />
+      <SnackbarHost />
     </>
   );
 }

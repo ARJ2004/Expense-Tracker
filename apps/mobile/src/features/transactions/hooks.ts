@@ -17,6 +17,8 @@ export const transactionKeys = {
   all: ledgerRoots.transactions,
   recent: [...ledgerRoots.transactions, 'recent'] as const,
   recentCategories: [...ledgerRoots.transactions, 'recent-categories'] as const,
+  /** Under `all`, so every ledger write refreshes Home's "To review" count. */
+  review: [...ledgerRoots.transactions, 'review-summary'] as const,
   /** The filter object is part of the key, so changing a filter fetches again. */
   list: (filters: LedgerFilters) => [...ledgerRoots.transactions, 'list', filters] as const,
   /** Under `all`, so a ledger-wide refresh (a merge, apply to merchant) reaches open details too. */
@@ -128,6 +130,31 @@ export function useDeleteTransaction() {
     onSuccess: async (_data, id) => {
       queryClient.removeQueries({ queryKey: transactionKeys.detail(id) });
       await written();
+    },
+  });
+}
+
+/** The Undo on "Deleted": brings back a transaction deleted a moment ago. */
+export function useRestoreTransaction() {
+  const written = useLedgerWritten();
+  return useMutation({
+    mutationFn: async (id: string): Promise<TransactionDetail> => {
+      const { data, error } = await api.POST('/v1/transactions/{id}/restore', { params: { path: { id } } });
+      if (!data) throw toApiError(error);
+      return data;
+    },
+    onSuccess: written,
+  });
+}
+
+/** How many spends still sit in Other because no rule matched (Home's "To review" card). */
+export function useReviewSummary() {
+  return useQuery({
+    queryKey: transactionKeys.review,
+    queryFn: async (): Promise<{ needsCategoryCount: number }> => {
+      const { data, error } = await api.GET('/v1/transactions/review-summary');
+      if (!data) throw toApiError(error);
+      return data;
     },
   });
 }

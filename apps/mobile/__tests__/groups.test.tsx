@@ -131,7 +131,7 @@ describe('labels', () => {
 describe('GroupsScreen', () => {
   it('invites to create a group when there are none', async () => {
     const n = nav();
-    await render(wrap(<GroupsScreen navigation={n as never} route={{ key: 'k', name: 'Groups' } as never} />));
+    await render(wrap(<GroupsScreen navigation={n as never} />));
     await fireEvent.press(await screen.findByRole('button', { name: 'Create group' }));
     expect(n.navigate).toHaveBeenCalledWith('GroupForm');
   });
@@ -139,7 +139,7 @@ describe('GroupsScreen', () => {
   it('lists groups with my balance in each', async () => {
     list = [{ id: 'g1', name: 'Goa trip', emoji: '🏖️', memberCount: 4, myNetPaise: 505_000, archived: false }];
     const n = nav();
-    await render(wrap(<GroupsScreen navigation={n as never} route={{ key: 'k', name: 'Groups' } as never} />));
+    await render(wrap(<GroupsScreen navigation={n as never} />));
     await fireEvent.press(await screen.findByRole('button', { name: 'Goa trip, 4 members, you are owed ₹5,050' }));
     expect(n.navigate).toHaveBeenCalledWith('GroupDetail', { id: 'g1' });
   });
@@ -165,29 +165,39 @@ describe('GroupFormScreen', () => {
 describe('GroupDetailScreen', () => {
   const show = () => render(wrap(<GroupDetailScreen navigation={nav() as never} route={{ key: 'k', name: 'GroupDetail', params: { id: 'g1' } } as never} />));
 
-  it('shows balances, who pays whom and the activity', async () => {
+  it('shows the two actions, everyone as a balance chip, and the activity', async () => {
     await show();
-    expect(await screen.findByText('Ravi pays Priya')).toBeTruthy();
-    expect(screen.getByText('You pay Priya')).toBeTruthy();
-    expect(screen.getByText('+2,700')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Add expense' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Settle up' })).toBeTruthy();
+    expect(screen.getByText('Priya +2,700')).toBeTruthy();
+    expect(screen.getByText('Ravi −1,500')).toBeTruthy();
     expect(await screen.findByText("Dinner at Fisherman's Wharf")).toBeTruthy();
     expect(screen.getByText('Group expenses aren’t added to your spending.')).toBeTruthy();
   });
 
-  it('records a suggested payment from the settle-up sheet, filled in', async () => {
+  it('Settle up lists my payment first, then records the one picked, filled in', async () => {
     await show();
-    await fireEvent.press(await screen.findByRole('button', { name: /Ravi pays Priya ₹1,500/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Settle up' }));
+    const choices = await screen.findAllByRole('button', { name: /pays? Priya ₹/ });
+    expect(choices[0]?.props.accessibilityLabel).toMatch(/^You pay Priya ₹300/);
+    await fireEvent.press(screen.getByRole('button', { name: /Ravi pays Priya ₹1,500/ }));
     expect(await screen.findByText('Ravi owes Priya ₹1,500 in this group')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Record payment' }));
     await waitFor(() => expect(requests.some((r) => r.path === '/v1/groups/g1/payments')).toBe(true));
     expect(requests.find((r) => r.path === '/v1/groups/g1/payments')?.body).toEqual({ fromId: 'ravi', toId: 'priya', amountPaise: 1500_00, day: TODAY, clientRequestId: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/) });
   });
 
+  it('settles with a person from their balance chip', async () => {
+    await show();
+    await fireEvent.press(await screen.findByText('Arjun −900'));
+    expect(await screen.findByText('Arjun owes Priya ₹900 in this group')).toBeTruthy();
+  });
+
   it('says when everyone is settled up', async () => {
     detail = goa({ balances: members.map((m) => ({ memberId: m.id, netPaise: 0 })), transfers: [], settled: true, myNetPaise: 0 });
     await show();
     expect(await screen.findByText('All settled up')).toBeTruthy();
-    expect(screen.getByText('Nobody owes anything')).toBeTruthy();
+    expect(screen.getByText('Ravi · settled')).toBeTruthy();
   });
 });
 

@@ -49,7 +49,7 @@ describe('RootNavigator', () => {
 
   it('shows onboarding step 1 when signed in but not onboarded', async () => {
     await renderWith({ status: 'signedIn', user: user(false) });
-    expect(await screen.findByRole('header', { name: 'How much do you earn each month?' })).toBeTruthy();
+    expect(await screen.findByRole('header', { name: 'How should your spends come in?' })).toBeTruthy();
   });
 
   it('shows the main tabs once onboarded', async () => {

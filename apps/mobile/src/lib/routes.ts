@@ -1,3 +1,5 @@
+import type { NavigatorScreenParams } from '@react-navigation/native';
+
 /**
  * Route names and params. Kept in lib (below features) so screens can type their props without
  * importing from navigation/, which sits above them.
@@ -6,12 +8,19 @@ export type MainTabParamList = {
   Home: undefined;
   Transactions: undefined;
   Add: undefined;
-  Imports: undefined;
-  Settings: undefined;
+  /** Budgets, goals and the streak. */
+  Plan: undefined;
+  Groups: undefined;
 };
 
 export type MainStackParamList = {
-  Tabs: undefined;
+  Tabs: NavigatorScreenParams<MainTabParamList> | undefined;
+  /** Opened from the avatar on Home. */
+  Settings: undefined;
+  /** Upload a statement; opened from the Add sheet, Data sources and onboarding. */
+  Imports: undefined;
+  /** Home's "To review": spends waiting for a category, one tap each. */
+  Review: undefined;
   TransactionDetail: { id: string };
   Accounts: undefined;
   /** alreadyImportedAt: this exact file was added before (shown as a notice). */
@@ -27,7 +36,6 @@ export type MainStackParamList = {
   GoalDetail: { id: string };
   /** New goal, or edit the one with this id. */
   GoalForm: { id?: string } | undefined;
-  Groups: undefined;
   GroupDetail: { id: string };
   /** New group, or edit the one with this id. */
   GroupForm: { id?: string } | undefined;

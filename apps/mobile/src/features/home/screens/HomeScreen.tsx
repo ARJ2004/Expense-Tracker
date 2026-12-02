@@ -1,17 +1,22 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useNavigation, type NavigationProp } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { istMonthKey, monthLabel, shiftMonth } from '@et/domain';
 import { HeroCard } from '../../../components';
-import { errorMessage, type MainStackParamList, type MainTabParamList } from '../../../lib';
+import { errorMessage, type MainStackParamList } from '../../../lib';
 import { Button, Card, EmptyState, IconButton, Screen, Text } from '../../../ui';
+import { space } from '../../../theme';
 import { AllowanceCard, useBudgets } from '../../budgets';
 import { GoalsOnHome } from '../../goals';
 import { useNotifications } from '../../notifications';
 import { useRewards } from '../../rewards';
-import { RecentTransactions, useOpenAddSheet } from '../../transactions';
+import { useSession } from '../../auth';
+import { useSmsCapture } from '../../sms';
+import { RecentTransactions, useOpenAddSheet, useReviewSummary } from '../../transactions';
 import { MonthSwitcher } from '../components/MonthSwitcher';
+import { ProfileButton } from '../components/ProfileButton';
+import { ReviewCard } from '../components/ReviewCard';
 import { WhereItWent } from '../components/WhereItWent';
 import { useDashboardSummary } from '../hooks';
 import { heroFigures } from '../summary';
@@ -23,20 +28,22 @@ function greeting(hour: number): string {
 }
 
 /**
- * Home (mockup 03): the month's hero card, today's allowance, "Where it went", your goals and
- * Recent; arrows step through months, the bell opens the inbox.
+ * Home (mockup 03): the month pill, the month's hero card, "To review", today's allowance,
+ * "Where it went", your goals and Recent. The bell opens the inbox, the avatar Settings.
  */
 export function HomeScreen() {
   const now = new Date();
   const current = istMonthKey(now);
   const [month, setMonth] = useState(current);
   const navigation = useNavigation<NativeStackNavigationProp<MainStackParamList>>();
-  const tabs = useNavigation<NavigationProp<MainTabParamList>>();
   const openAdd = useOpenAddSheet();
   const summary = useDashboardSummary(month);
   const budgets = useBudgets();
   const rewards = useRewards();
   const inbox = useNotifications();
+  const review = useReviewSummary();
+  const newSenders = useSmsCapture((st) => Object.keys(st.held).length);
+  const user = useSession((st) => st.user);
   const year = Number(current.slice(0, 4));
   const name = monthLabel(month, year);
   const isCurrent = month === current;
@@ -46,17 +53,9 @@ export function HomeScreen() {
   return (
     <Screen
       eyebrow={greeting(now.getHours())}
-      title={`Your ${name}`}
+      title="Your money"
       headerAction={
         <View style={styles.header}>
-          {!empty && (
-            <MonthSwitcher
-              previousLabel={monthLabel(shiftMonth(month, -1), year)}
-              nextLabel={monthLabel(shiftMonth(month, 1), year)}
-              onPrevious={() => setMonth((m) => shiftMonth(m, -1))}
-              onNext={isCurrent ? undefined : () => setMonth((m) => shiftMonth(m, 1))}
-            />
-          )}
           <IconButton
             icon="bell"
             variant="outlined"
@@ -64,15 +63,27 @@ export function HomeScreen() {
             accessibilityLabel={inbox.data?.unreadCount ? `Notifications, ${inbox.data.unreadCount} new` : 'Notifications'}
             onPress={() => navigation.navigate('Notifications')}
           />
+          <ProfileButton name={user?.name} email={user?.email} onPress={() => navigation.navigate('Settings')} />
         </View>
       }
       withTabBar
     >
+      {!empty && (
+        <MonthSwitcher
+          label={monthLabel(month, 0)}
+          previousLabel={monthLabel(shiftMonth(month, -1), year)}
+          nextLabel={monthLabel(shiftMonth(month, 1), year)}
+          onPrevious={() => setMonth((m) => shiftMonth(m, -1))}
+          onNext={isCurrent ? undefined : () => setMonth((m) => shiftMonth(m, 1))}
+          backLabel={isCurrent ? undefined : `Back to ${monthLabel(current, year).slice(0, 3)}`}
+          onBack={() => setMonth(current)}
+        />
+      )}
       {empty && (
         <EmptyState
           title="No transactions yet"
           message="Import a bank statement or add one by hand to see where your money goes."
-          actions={[{ label: 'Import a statement', onPress: () => tabs.navigate('Imports') }, { label: 'Add manually', onPress: openAdd }]}
+          actions={[{ label: 'Import a statement', onPress: () => navigation.navigate('Imports') }, { label: 'Add manually', onPress: openAdd }]}
         />
       )}
       {summary.isError && !data && (
@@ -87,6 +98,9 @@ export function HomeScreen() {
       {data && !empty && (
         <>
           <HeroCard {...heroFigures(data, isCurrent, name)} />
+          {isCurrent && (
+            <ReviewCard needsCategory={review.data?.needsCategoryCount ?? 0} newSenders={newSenders} onReview={() => navigation.navigate('Review')} />
+          )}
           {isCurrent && budgets.data && (
             <AllowanceCard
               allowance={budgets.data.allowance}
@@ -105,11 +119,17 @@ export function HomeScreen() {
           onNew={() => navigation.navigate('GoalForm')}
         />
       )}
+      {!isCurrent && !empty && (
+        <Text variant="secondary" tone="muted" style={styles.hint}>
+          Today's allowance and your goals show on the current month.
+        </Text>
+      )}
       <RecentTransactions onOpen={(id) => navigation.navigate('TransactionDetail', { id })} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  hint: { textAlign: 'center' },
 });

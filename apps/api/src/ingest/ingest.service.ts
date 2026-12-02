@@ -389,6 +389,19 @@ export class IngestService {
     this.emit(TRANSACTION_DELETED, userId, id);
   }
 
+  /**
+   * Brings back a row the user deleted a moment ago (the app's Undo snackbar). Only recent
+   * deletes come back, so an old delete can't resurface next to a row a later import added.
+   */
+  async restore(userId: string, id: string): Promise<void> {
+    const { count } = await this.prisma.transaction.updateMany({
+      where: { id, userId, deletedAt: { gte: new Date(Date.now() - tunables.ledger.restoreWindowMinutes * 60_000) } },
+      data: { deletedAt: null },
+    });
+    if (count === 0) throw notFound();
+    this.emit(TRANSACTION_UPDATED, userId, id);
+  }
+
   /** Step 0: check ownership of what the user picked; resolve an account hint for automatic sources. */
   private async normalize(userId: string, txn: NormalizedTxn): Promise<NormalizedTxn> {
     if (txn.accountId) await this.accounts.assertOwned(userId, txn.accountId);

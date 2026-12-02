@@ -2,11 +2,11 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { ImportRow } from '@et/api-client';
-import { formatINR, SYSTEM_CATEGORIES } from '@et/domain';
-import { CategoryPicker } from '../../../components';
+import { SYSTEM_CATEGORIES } from '@et/domain';
+import { CategoryPicker, CategoryPickRow } from '../../../components';
 import { ApiError, errorMessage, type MainStackParamList } from '../../../lib';
 import { space, useTheme } from '../../../theme';
-import { Button, Card, Chip, ChipGroup, EmptyState, IconButton, Screen, Text, TopBar } from '../../../ui';
+import { Button, Card, ChipGroup, EmptyState, IconButton, Screen, Text, TopBar } from '../../../ui';
 import { accountName, useAccounts } from '../../accounts';
 import { useCategories } from '../../categories';
 import { useRecentCategoryIds } from '../../transactions';
@@ -118,7 +118,7 @@ export function ImportReviewScreen({ route, navigation }: Props) {
 
   const done = data.status === 'imported';
   const footer = done ? (
-    <Button block label="See transactions" onPress={() => navigation.navigate('Tabs', { screen: 'Transactions' } as never)} />
+    <Button block label="See transactions" onPress={() => navigation.navigate('Tabs', { screen: 'Transactions' })} />
   ) : (
     <>
       {confirm.error && (
@@ -208,10 +208,13 @@ export function ImportReviewScreen({ route, navigation }: Props) {
             </Text>
           </View>
           {pickList.map((row) => (
-            <PickRow
+            <CategoryPickRow
               key={row.rowNo}
-              row={row}
+              title={row.merchantName ?? row.narration}
+              subtitle={`${rowDay(row.occurredOn)} · Spent`}
+              amountPaise={row.amountPaise}
               quick={quick}
+              chosen={row.categorySource === 'user' && row.category ? row.category : null}
               onChoose={(cid) => choose(row, cid)}
               onMore={() => setPickingFor(row)}
             />
@@ -251,48 +254,11 @@ function Stat({ value, label, accent = false }: { value: number; label: string; 
   );
 }
 
-interface PickRowProps {
-  row: ImportRow;
-  quick: readonly { id: string; name: string }[];
-  onChoose: (categoryId: string) => void;
-  onMore: () => void;
-}
-
-function PickRow({ row, quick, onChoose, onMore }: PickRowProps) {
-  const chosen = row.categorySource === 'user' ? row.category : null;
-  const other = chosen && !quick.some((c) => c.id === chosen.id) ? chosen : null;
-  return (
-    <View style={styles.pickRow}>
-      <View style={styles.pickTop}>
-        <View style={styles.pickText}>
-          <Text variant="body" numberOfLines={1}>
-            {row.merchantName ?? row.narration}
-          </Text>
-          <Text variant="secondary" tone="muted">
-            {rowDay(row.occurredOn)} · Debit
-          </Text>
-        </View>
-        <Text variant="mono">{formatINR(-row.amountPaise, { symbol: false })}</Text>
-      </View>
-      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={`Category for ${row.merchantName ?? 'this row'}`}>
-        {quick.map((c) => (
-          <Chip key={c.id} label={c.name} selected={chosen?.id === c.id} onPress={() => onChoose(c.id)} />
-        ))}
-        <Chip label={other ? other.name : 'Other…'} selected={!!other} onPress={onMore} />
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   center: { alignItems: 'center', gap: space.sm, paddingVertical: space.xxl },
   file: { gap: space.xxs },
   summary: { flexDirection: 'row', gap: space.sm },
   stat: { flex: 1, gap: 2 },
   pickHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  pickRow: { gap: space.xs, paddingVertical: space.sm },
-  pickTop: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },
-  pickText: { flex: 1, gap: 2 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   note: { textAlign: 'center' },
 });

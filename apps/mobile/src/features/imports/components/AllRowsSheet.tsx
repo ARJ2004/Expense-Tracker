@@ -31,7 +31,7 @@ export function AllRowsSheet({ visible, rows, onToggle, onClose }: AllRowsSheetP
         <View style={styles.row}>
           <Toggle
             label={item.merchantName ?? item.narration}
-            hint={`${rowDay(item.occurredOn)} · ${item.direction === 'debit' ? 'Debit' : 'Credit'} · ${amount}`}
+            hint={`${rowDay(item.occurredOn)} · ${item.direction === 'debit' ? 'Spent' : 'Received'} · ${amount}`}
             value={item.action === 'import'}
             onValueChange={(include) => onToggle(item, include)}
           />

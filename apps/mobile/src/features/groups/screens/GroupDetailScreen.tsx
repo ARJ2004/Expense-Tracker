@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { GroupActivity, GroupDetail } from '@et/api-client';
 import { istDateKey } from '@et/domain';
 import { HeroCard } from '../../../components';
 import { errorMessage, type MainStackParamList } from '../../../lib';
-import { Button, Card, IconButton, SectionLabel, Screen, Text, TopBar } from '../../../ui';
+import { BottomSheet, Button, Card, Chip, IconButton, SectionLabel, Screen, Text, TopBar } from '../../../ui';
+import { space } from '../../../theme';
 import { InviteCard } from '../components/InviteCard';
 import { PersonRow } from '../components/PersonRow';
 import { SettleUpSheet, type SettleUpDraft } from '../components/SettleUpSheet';
@@ -17,13 +18,15 @@ type Props = NativeStackScreenProps<MainStackParamList, 'GroupDetail'>;
 const signed = (paise: number) => (paise > 0 ? `+${rupees(paise).slice(1)}` : paise < 0 ? `−${rupees(paise).slice(1)}` : '0');
 
 /**
- * One group: my balance, everyone's balance, the payments that settle it, and the activity.
- * Tapping a suggested payment opens the settle-up sheet filled in; tapping an expense edits it.
+ * One group: my balance with Add expense and Settle up side by side, everyone's balance as a row
+ * of chips, then the activity. Settle up opens the suggested payment (or a choice of them) filled
+ * in; tapping a balance chip settles with that person; tapping an expense edits it.
  */
 export function GroupDetailScreen({ navigation, route }: Props) {
   const { id } = route.params;
   const group = useGroup(id, { live: true });
   const [settle, setSettle] = useState<SettleUpDraft | null>(null);
+  const [choosing, setChoosing] = useState(false);
   const g = group.data;
 
   if (!g) {
@@ -42,6 +45,15 @@ export function GroupDetailScreen({ navigation, route }: Props) {
   const heroLabel = g.settled ? 'All settled up' : g.myNetPaise > 0 ? 'You are owed' : g.myNetPaise < 0 ? 'You owe' : 'You are settled up';
   const self = g.members.find((m) => m.isSelf);
   const others = g.members.find((m) => !m.isSelf);
+  const recordPayment = () => others && self && setSettle({ fromId: others.id, toId: self.id, amountPaise: 0 });
+  // My own suggested payment first: it's the one the user most likely came to settle.
+  const mine = g.transfers.filter((t) => t.fromId === g.myMemberId || t.toId === g.myMemberId);
+  const settleUp = () => {
+    if (g.transfers.length === 1) setSettle(g.transfers[0]!);
+    else if (g.transfers.length > 1) setChoosing(true);
+    else recordPayment();
+  };
+  const notJoined = g.members.some((m) => !m.joined);
 
   return (
     <Screen>
@@ -60,38 +72,43 @@ export function GroupDetailScreen({ navigation, route }: Props) {
           { label: 'My share', paise: g.mySharePaise },
         ]}
       />
-      <Button block label="Add expense" onPress={() => navigation.navigate('GroupExpenseForm', { groupId: id })} />
+      <View style={styles.actions}>
+        <View style={styles.action}>
+          <Button block label="Add expense" onPress={() => navigation.navigate('GroupExpenseForm', { groupId: id })} />
+        </View>
+        <View style={styles.action}>
+          <Button block variant="secondary" label="Settle up" disabled={!others} onPress={settleUp} />
+        </View>
+      </View>
       <Text variant="secondary" tone="muted">
         Group expenses aren’t added to your spending.
       </Text>
 
       <SectionLabel label="Balances" />
-      <Card padding="rows">
-        {g.balances.map((b, i) => {
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.strip} contentContainerStyle={styles.chips} accessibilityLabel="Balances">
+        {g.balances.map((b) => {
           const m = g.members.find((x) => x.id === b.memberId);
           const words = balanceWords(b.netPaise);
+          const transfer = g.transfers.find((t) => t.fromId === b.memberId || t.toId === b.memberId);
           return (
-            <PersonRow
+            <Chip
               key={b.memberId}
-              name={memberName(m)}
-              tone={memberTone(g.members, b.memberId)}
-              title={memberName(m)}
-              subtitle={m?.isOwner ? 'Owner' : m?.joined ? (m.isSelf ? undefined : 'Joined') : 'Not joined yet'}
-              caption={words.words}
-              amount={b.netPaise === 0 ? undefined : signed(b.netPaise)}
-              amountTone={words.tone}
-              last={i === g.balances.length - 1}
+              label={b.netPaise === 0 ? `${memberName(m)} · settled` : `${memberName(m)} ${signed(b.netPaise)}`}
+              accessibilityLabel={`${memberName(m)}, ${words.words}${m && !m.joined ? ', not joined yet' : ''}`}
+              asButton
+              onPress={transfer ? () => setSettle(transfer) : undefined}
             />
           );
         })}
-      </Card>
+      </ScrollView>
 
-      <InviteCard group={g} />
+      <Activity group={g} onEdit={(expenseId) => navigation.navigate('GroupExpenseForm', { groupId: id, expenseId })} />
+      <Button variant="text" label="See who changed what" onPress={() => navigation.navigate('GroupHistory', { id })} />
+      {notJoined && <InviteCard group={g} />}
 
-      <SectionLabel label="Settle up" />
-      {g.transfers.length > 0 ? (
+      <BottomSheet visible={choosing} onClose={() => setChoosing(false)} title="Settle up">
         <Card padding="rows">
-          {g.transfers.map((t, i) => {
+          {[...mine, ...g.transfers.filter((t) => !mine.includes(t))].map((t, i) => {
             const from = g.members.find((m) => m.id === t.fromId);
             const to = g.members.find((m) => m.id === t.toId);
             const verb = from?.isSelf ? 'pay' : 'pays';
@@ -102,26 +119,27 @@ export function GroupDetailScreen({ navigation, route }: Props) {
                 tone={memberTone(g.members, t.fromId)}
                 title={`${memberName(from)} ${verb} ${memberName(to)}`}
                 amount={rupees(t.amountPaise)}
-                onPress={() => setSettle(t)}
+                onPress={() => {
+                  setChoosing(false);
+                  setSettle(t);
+                }}
                 accessibilityLabel={`${memberName(from)} ${verb} ${memberName(to)} ${rupees(t.amountPaise)}. Record this payment`}
                 last={i === g.transfers.length - 1}
               />
             );
           })}
         </Card>
-      ) : (
-        <Card>
-          <Text variant="bodyStrong">{g.totalSpentPaise > 0 ? 'Nobody owes anything' : 'Nothing to settle yet'}</Text>
-          <Text variant="secondary" tone="muted">
-            {g.totalSpentPaise > 0 ? 'Every expense in this group has been paid back.' : 'Add an expense and the payments that settle it show up here.'}
-          </Text>
-        </Card>
-      )}
-      {self && others && <Button variant="text" label="Record a payment" onPress={() => setSettle({ fromId: others.id, toId: self.id, amountPaise: 0 })} />}
-
-      <Activity group={g} onEdit={(expenseId) => navigation.navigate('GroupExpenseForm', { groupId: id, expenseId })} />
-      <Button variant="text" label="See who changed what" onPress={() => navigation.navigate('GroupHistory', { id })} />
-
+        {self && others && (
+          <Button
+            variant="text"
+            label="Record a different payment"
+            onPress={() => {
+              setChoosing(false);
+              recordPayment();
+            }}
+          />
+        )}
+      </BottomSheet>
       <SettleUpSheet group={g} draft={settle} onClose={() => setSettle(null)} />
     </Screen>
   );
@@ -186,3 +204,10 @@ function Activity({ group, onEdit }: { group: GroupDetail; onEdit: (expenseId: s
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  actions: { flexDirection: 'row', gap: space.sm },
+  action: { flex: 1 },
+  strip: { flexGrow: 0, marginHorizontal: -space.lg },
+  chips: { gap: space.xs, paddingHorizontal: space.lg, alignItems: 'center' },
+});

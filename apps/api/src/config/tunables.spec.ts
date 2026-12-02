@@ -6,6 +6,7 @@ describe('loadTunables', () => {
     expect(t.dedup).toEqual({ minCounterpartySimilarity: 0.6, possibleDuplicateDays: 3 });
     expect(t.rateLimits.auth).toEqual({ limit: 10, ttl: 60_000 });
     expect(t.rateLimits.default.limit).toBe(300);
+    expect(t.ledger.restoreWindowMinutes).toBe(15);
   });
 
   it('takes overrides from the environment', () => {

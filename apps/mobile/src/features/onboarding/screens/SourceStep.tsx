@@ -1,46 +1,44 @@
 import React from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { errorMessage } from '../../../lib';
-import { Button, Text } from '../../../ui';
+import { Button } from '../../../ui';
+import { smsCaptureAvailable } from '../../sms';
 import { OnboardingFrame } from '../components/OnboardingFrame';
 import { SourceOption } from '../components/SourceOption';
 import { useOnboardingDraft } from '../draft';
-import { useCompleteOnboarding } from '../hooks';
 import type { OnboardingParamList } from '../OnboardingNavigator';
 
 type Props = NativeStackScreenProps<OnboardingParamList, 'Source'>;
 
-/** Step 3: how the first transactions will arrive. Either choice finishes onboarding. */
+/** Step 1: how spends will arrive. Bank SMS leads where the phone can read it. */
 export function SourceStep({ navigation }: Props) {
   const { source, setSource } = useOnboardingDraft();
-  const complete = useCompleteOnboarding();
+  const sms = smsCaptureAvailable();
 
   return (
     <OnboardingFrame
-      step={3}
-      title="How will you add your spends?"
-      subtitle="Pick one to start. You can use both any time."
-      onBack={navigation.goBack}
-      footer={
-        <>
-          {complete.error && (
-            <Text variant="secondary" tone="spend" accessibilityLiveRegion="polite">
-              {errorMessage(complete.error)}
-            </Text>
-          )}
-          <Button block label="Finish setup" disabled={!source} loading={complete.isPending} onPress={() => complete.mutate()} />
-        </>
-      }
+      step={1}
+      title="How should your spends come in?"
+      subtitle="Pick one to start. You can add the others any time in Data sources."
+      footer={<Button block label="Continue" disabled={!source} onPress={() => navigation.navigate('Accounts')} />}
     >
+      {sms && (
+        <SourceOption
+          title="Read bank SMS"
+          badge="Recommended"
+          description="UPI and card spends appear on their own. Only messages from banks are read, on this phone."
+          selected={source === 'sms'}
+          onPress={() => setSource('sms')}
+        />
+      )}
       <SourceOption
         title="Import a statement"
-        description="Upload a CSV, Excel or PDF statement from your bank. We'll open Imports when you finish."
+        description="Upload a CSV, Excel or PDF statement from your bank. Good for past months."
         selected={source === 'statement'}
         onPress={() => setSource('statement')}
       />
       <SourceOption
-        title="Add manually"
-        description="Type in spends and income as they happen."
+        title="Add by hand"
+        description="Type in spends and income as they happen, for cash and anything else."
         selected={source === 'manual'}
         onPress={() => setSource('manual')}
       />

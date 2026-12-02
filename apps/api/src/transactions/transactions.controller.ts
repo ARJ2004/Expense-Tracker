@@ -19,6 +19,7 @@ import {
   LedgerQueryService,
   RecategorizeResultDto,
   RecentCategoriesDto,
+  ReviewSummaryDto,
   TransactionDetailDto,
   TransactionPageDto,
   TransactionSummaryListDto,
@@ -101,6 +102,13 @@ export class TransactionsController {
     return { ids: await this.ledger.recentCategoryIds(user.id) };
   }
 
+  @Get('review-summary')
+  @ApiOperation({ operationId: 'getReviewSummary', summary: 'Counts for the Home "To review" card' })
+  @ApiOkResponse({ type: ReviewSummaryDto })
+  reviewSummary(@CurrentUser() user: AuthUser): Promise<ReviewSummaryDto> {
+    return this.ledger.reviewSummary(user.id);
+  }
+
   @Get(':id')
   @ApiOperation({ operationId: 'getTransaction', summary: 'One transaction with its sources' })
   @ApiOkResponse({ type: TransactionDetailDto })
@@ -152,6 +160,16 @@ export class TransactionsController {
   @ApiNotFoundResponse({ type: ErrorResponse })
   remove(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.ingest.softDelete(user.id, id);
+  }
+
+  @Post(':id/restore')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ operationId: 'restoreTransaction', summary: 'Undo a delete made in the last few minutes' })
+  @ApiOkResponse({ type: TransactionDetailDto })
+  @ApiNotFoundResponse({ type: ErrorResponse, description: 'Not found, not deleted, or deleted too long ago' })
+  async restore(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<TransactionDetailDto> {
+    await this.ingest.restore(user.id, id);
+    return this.ledger.get(user.id, id);
   }
 }
 

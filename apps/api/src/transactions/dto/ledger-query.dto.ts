@@ -69,6 +69,12 @@ export class LedgerQueryDto {
   @Length(1, 60)
   q?: string;
 
+  @ApiPropertyOptional({ description: 'Only spends no rule could categorize (sitting in Other)' })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (value === 'true' ? true : value === 'false' ? false : value))
+  @IsBoolean()
+  needsCategory?: boolean;
+
   @ApiPropertyOptional({ description: 'nextCursor from the previous page' })
   @IsOptional()
   @IsString()

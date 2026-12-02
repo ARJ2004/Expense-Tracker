@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { errorMessage, type MainStackParamList } from '../../../lib';
-import { Button, Card, ChipGroup, EmptyState, IconButton, Text, Screen, TopBar } from '../../../ui';
+import { Button, Card, ChipGroup, EmptyState, IconButton, Text, Screen } from '../../../ui';
 import { JoinWithCodeSheet } from '../components/JoinWithCodeSheet';
 import { PersonRow } from '../components/PersonRow';
 import { useGroups } from '../hooks';
 import { myNetLabel } from '../labels';
 
-type Props = NativeStackScreenProps<MainStackParamList, 'Groups'>;
+interface Props {
+  /** The Groups tab passes the stack's navigation, so group screens push over the tabs. */
+  navigation: Pick<NativeStackNavigationProp<MainStackParamList>, 'navigate'>;
+}
 type Tab = 'active' | 'archived';
 
-/** Every group with my net balance in it, most recently used first; active or archived. */
+/** The Groups tab: every group with my net balance in it, most recently used first; active or archived. */
 export function GroupsScreen({ navigation }: Props) {
   const [tab, setTab] = useState<Tab>('active');
   const [joining, setJoining] = useState(false);
@@ -25,8 +28,7 @@ export function GroupsScreen({ navigation }: Props) {
   ] as const;
 
   return (
-    <Screen footer={tab === 'active' && !!groups.data?.length && <Button block label="New group" onPress={create} />}>
-      <TopBar title="Groups" onBack={navigation.goBack} action={<IconButton icon="plus" accessibilityLabel="New group" onPress={create} />} />
+    <Screen title="Groups" withTabBar headerAction={<IconButton icon="plus" variant="outlined" accessibilityLabel="New group" onPress={create} />}>
       <ChipGroup accessibilityLabel="Show groups" options={tabs} value={tab} onChange={setTab} />
       {groups.isError && (
         <Text variant="secondary" tone="spend">
