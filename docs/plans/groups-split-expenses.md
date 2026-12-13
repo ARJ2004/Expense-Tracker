@@ -1,6 +1,7 @@
 # Plan: Groups and shared expenses (Splitwise-style)
 
-Status: planning only, nothing built yet. Produced with the `/run-team` workflow.
+Status: built and live on `main` (API in `apps/api/src/groups`, app in `apps/mobile/src/features/groups`).
+The plan below is kept as the record of what was decided. Produced with the `/run-team` workflow.
 
 ---
 

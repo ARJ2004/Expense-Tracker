@@ -8,7 +8,6 @@ import {
   daysLeftInMonth,
   fixedReserve,
   istDateKey,
-  istMonthKey,
   monthStartDay,
   paceOvershoot,
   projectedMonthSpend,
@@ -48,7 +47,7 @@ export class BudgetsService {
   /** Today in IST; a property so tests can move the clock. */
   today = (): string => istDateKey(new Date());
 
-  async overview(userId: string, month: string = istMonthKey(new Date())): Promise<BudgetOverviewDto> {
+  async overview(userId: string, month: string = this.today().slice(0, 7)): Promise<BudgetOverviewDto> {
     const today = this.today();
     const current = month === today.slice(0, 7);
     const through = current ? today : lastDay(month);

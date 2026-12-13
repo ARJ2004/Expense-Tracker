@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { istMonthKey } from '@et/domain';
+import { istDateKey } from '@et/domain';
 import { AppError } from '../common';
 import { LedgerStatsService, type TrendBucket } from '../ingest';
 import { UsersService } from '../users';
@@ -14,7 +14,10 @@ export class DashboardService {
     private readonly users: UsersService,
   ) {}
 
-  async summary(userId: string, month: string = istMonthKey(new Date())): Promise<DashboardSummaryDto> {
+  /** Today in IST; a property so tests can move the clock. */
+  today = (): string => istDateKey(new Date());
+
+  async summary(userId: string, month: string = this.today().slice(0, 7)): Promise<DashboardSummaryDto> {
     const [totals, byCategory, topMerchants, me, hasAny] = await Promise.all([
       this.stats.monthTotals(userId, month),
       this.stats.spendByCategory(userId, month),
