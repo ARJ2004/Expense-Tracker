@@ -1,6 +1,9 @@
 # Plan: Shareable join links for Groups
 
-Status: planning only, nothing built yet. Produced with the `/run-team` workflow. Builds on F12
+Status: S16 (backend) and S17 (mobile) are built and live on `main`: join links, claiming a name,
+shared balances, owner controls and the join landing page. S18 is still open: there is no domain
+yet, so links use plain `http` on the server's IP and Android App Links (`https` + `autoVerify` with
+`assetlinks.json`) are not set up. Produced with the `/run-team` workflow. Builds on F12
 Groups ([groups-split-expenses.md](groups-split-expenses.md)), which is live on `main`.
 
 ---

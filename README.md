@@ -4,8 +4,10 @@ Altus is an Android-first personal finance app for India. Instead of asking you 
 UPI payment, it reads the bank SMS already on your phone and the statements your bank emails you,
 turns them into one clean ledger, and tells you where the month went.
 
-> **Status:** Sprints 1–8 of 13 are done. Statements, SMS capture, the ledger and the dashboard all
-> work end to end on Android. See the [sprint plan](https://claude.ai/artifact/GjFaMTV2YU3QTDN75ao8Nn).
+> **Status:** Sprints 1–8 of the original 13-sprint plan are done, and budgets, goals, rewards,
+> notifications and groups (with shareable join links) have been built on top. Statements, SMS
+> capture, the ledger and the dashboard all work end to end on Android. See the
+> [sprint plan](https://claude.ai/artifact/GjFaMTV2YU3QTDN75ao8Nn).
 
 ## What it does
 
@@ -19,6 +21,15 @@ turns them into one clean ledger, and tells you where the month went.
 - **Categories that learn.** Payees are categorized automatically, and your corrections are remembered.
 - **Home dashboard.** What you spent this month, your income, what's left, and where it went.
 - **Manual entry.** A quick Add sheet with a number pad for cash and anything the bank doesn't tell you about.
+- **Budgets and a daily allowance.** Monthly budgets per category with pace and a projected month
+  end, plus what you can spend today once fixed costs and goals are held back.
+- **Savings goals.** Set a target and a date, put money aside, and see how far along you are.
+- **Streaks and badges.** A streak for days spent within the allowance, and badges for milestones
+  like a first goal, a no-spend day or a month on budget.
+- **Notifications.** Push and an in-app inbox, with each type switchable in Settings.
+- **Groups and shared expenses.** Split costs with friends or flatmates (equal or exact amounts),
+  record who paid whom back, and see who owes whom. Share a join link so others can claim their
+  name and see the same balances.
 - **Your data stays yours.** Search, filters, CSV export, and full account deletion from Settings.
 
 ## Supported banks
@@ -57,7 +68,7 @@ Every query is scoped to the signed-in user, and someone else's record returns 4
 | Mobile   | React Native 0.88 (bare, Android), TypeScript, TanStack Query, Zustand, MMKV, Kotlin native module for SMS |
 | API      | Node.js 22, NestJS 11, Prisma 6, PostgreSQL 16, pg-boss for background jobs, OpenAPI at `/v1/docs` |
 | Parsing  | pdf.js for PDFs, ExcelJS for XLSX, Papa Parse for CSV |
-| Ops      | Sentry crash reporting, encrypted nightly `pg_dump` backups to S3 (`infra/backup`) |
+| Ops      | Firebase Cloud Messaging for push, Sentry crash reporting, encrypted nightly `pg_dump` backups to S3 (`infra/backup`) |
 
 ## Repository layout
 
