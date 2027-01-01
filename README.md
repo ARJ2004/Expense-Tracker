@@ -172,9 +172,16 @@ the first time, reads it on the phone and sends the parsed fields. It looks agai
 
 1. Turn on the **Gmail API**.
 2. Google Auth Platform → **Data access**: add the scope `https://www.googleapis.com/auth/gmail.readonly`.
-3. Google Auth Platform → **Audience**: while the app is in Testing, add each Gmail address as a test
-   user. In Testing, Google ends the access after 7 days and Altus asks to connect again. Opening it
-   to everyone needs Google's review of the app, so Play builds leave email capture out.
+3. Google Auth Platform → **Audience**: look at the publishing status, and leave it as it is.
+   - **Testing**: add each Gmail address as a test user. Google ends the access after 7 days, and
+     Altus asks to connect again.
+   - **In production**: nothing to add. Google shows an "unverified app" warning when someone connects
+     Gmail.
+
+It has to be the sign-in project: Google allows a package name and SHA-1 in one project only. Until
+Google has reviewed the app, 100 people in total can give Gmail access, and that count can't be reset.
+Signing in to Altus asks for no mail access, so neither the count nor the warning applies to it. Play
+builds leave email capture out until that review.
 
 Deploy the API from this version (with its migration) before trying the app: an older one doesn't
 know the `email` source, and the app then says the server needs an update.
