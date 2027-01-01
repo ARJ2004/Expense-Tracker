@@ -176,6 +176,9 @@ the first time, reads it on the phone and sends the parsed fields. It looks agai
    user. In Testing, Google ends the access after 7 days and Altus asks to connect again. Opening it
    to everyone needs Google's review of the app, so Play builds leave email capture out.
 
+Deploy the API from this version (with its migration) before trying the app: an older one doesn't
+know the `email` source, and the app then says the server needs an update.
+
 **How a mail is read:**
 
 - **Who is believed** (`sender.ts`): only a bank's own domain, old or `.bank.in`, and only when Gmail

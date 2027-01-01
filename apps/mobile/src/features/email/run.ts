@@ -9,7 +9,24 @@ import { syncMail, type MailSyncResult } from './sync';
 const PROGRESS_FROM = 30;
 const NOTHING: MailSyncResult = { read: 0, found: 0, created: 0, merged: 0, skipped: 0, rejected: 0 };
 
+let serverTakesEmail = false;
+
+/**
+ * An API from before email capture would count every row as rejected, and the sync would then pass
+ * over those mails for good. So the first send checks that the API lists email as a source.
+ */
+async function requireEmailSupport(): Promise<void> {
+  if (serverTakesEmail) return;
+  const { data, error } = await api.GET('/v1/ingest/sources');
+  if (!data) throw toApiError(error);
+  serverTakesEmail = data.items.some((s) => s.kind === 'email');
+  if (!serverTakesEmail) {
+    throw new ApiError('EMAIL_NOT_SUPPORTED', "Altus's server needs an update before it can add bank emails. Nothing is lost: they will be read after it.");
+  }
+}
+
 async function sendBatch(items: CapturedTxn[]): Promise<IngestBatchResult> {
+  await requireEmailSupport();
   const { data, error } = await api.POST('/v1/ingest/batch', { body: { items } });
   if (!data) throw toApiError(error);
   return data;

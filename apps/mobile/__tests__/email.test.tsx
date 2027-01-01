@@ -26,6 +26,8 @@ let mailbox: Mail[] = [];
 let goodTokens = new Set(['test-access-token']);
 /** Ids Gmail fails on, once each. */
 let failOnce = new Set<string>();
+/** Sources the API lists: one from before email capture doesn't know "email". */
+let sources = ['sms'];
 const posts: { items: Record<string, unknown>[] }[] = [];
 const gmailCalls: string[] = [];
 
@@ -68,7 +70,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
     posts.push(body);
     return json({ created: body.items.length, merged: 0, skipped: 0, rejected: 0 });
   }
-  if (url.pathname === '/v1/ingest/sources') return json({ items: [{ kind: 'email', transactions: 7, lastAt: null }] });
+  if (url.pathname === '/v1/ingest/sources') return json({ items: sources.map((kind) => ({ kind, transactions: 7, lastAt: null })) });
   return json({ error: { code: 'NOT_FOUND', message: 'x' } }, 404);
 });
 
@@ -247,6 +249,15 @@ describe('a connected mailbox', () => {
     for (const name of ['Mom', 'GitHub', 'Swiggy']) expect(name).not.toMatch(pattern);
     useEmailCapture.getState().reset();
     expect(mockSetLiveCapture).toHaveBeenLastCalledWith(false, [expect.any(String)]);
+  });
+
+  it('keeps its place when the server is too old to take email', async () => {
+    mailbox = [{ id: 'm1', at: recent(), body: alert(1) }];
+    await expect(runEmailSync()).rejects.toMatchObject({ code: 'EMAIL_NOT_SUPPORTED' });
+    expect(posts).toHaveLength(0);
+    expect(useEmailCapture.getState().watermarkMs).toBeNull();
+    sources = ['sms', 'email'];
+    expect(await runEmailSync()).toMatchObject({ created: 1 });
   });
 
   it('asks Google for the connected mailbox by name, not the Altus account', async () => {
