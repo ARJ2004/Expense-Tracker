@@ -101,7 +101,7 @@ export function EmailSourceSection({ transactions, onTurnOn }: EmailSourceSectio
       <Card padding="rows">
         <ListRow label="Transactions" value={transactions} />
         <ListRow label="New mail alerts" value={access ? 'On' : 'Off'} valueTone={access ? 'accent' : 'muted'} onPress={openMailAlertSettings} />
-        <ListRow label="Disconnect Gmail" tone="danger" onPress={() => void turnOffEmail()} last />
+        <ListRow label="Disconnect Gmail" tone="danger" onPress={turnOffEmail} last />
       </Card>
       {access && (
         <Text variant="secondary" tone="muted">

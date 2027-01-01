@@ -6,10 +6,12 @@ import { bankMailQuery, decodeBase64Url, listBankMail, readMail, TokenRefused, t
 import { MAIL_PAGE, OVERLAP_MS, syncMail, toCapturedEmail, type MailSyncDeps } from '../src/features/email/sync';
 import { mailSummary } from '../src/features/email/labels';
 
+const { Buffer } = require('buffer') as { Buffer: { from(data: string | number[], encoding?: string): { toString(encoding: string): string } } };
+
 const T0 = Date.parse('2027-01-01T04:45:30Z');
 const ADDRESS = 'someone@example.com';
 const SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
-const b64 = (text: string) => Buffer.from(text, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64 = (text: string) => Buffer.from(text, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/[=]+$/, '');
 const alert = (n: number) => `Dear Customer, Rs.${100 + n}.00 has been debited from account **1234 to VPA teashop@ybl TEA SHOP on 01-01-27. Your UPI transaction reference number is 7001000${String(n).padStart(5, '0')}.`;
 
 /** A mailbox as the Gmail API serves it, newest first, and an API that records what it was sent. */
@@ -37,7 +39,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
     if (!goodTokens.has((init?.headers?.Authorization ?? '').replace('Bearer ', ''))) return json({ error: { code: 401 } }, 401);
     const id = url.pathname.split('/messages/')[1];
     if (!id) {
-      const after = Number(/after:(-?\d+)/.exec(url.searchParams.get('q') ?? '')?.[1]) * 1000;
+      const after = Number((url.searchParams.get('q') ?? '').match(/after:(-?\d+)/)?.[1]) * 1000;
       const messages = [...mailbox].sort((a, b) => b.at - a.at).filter((m) => m.at >= after);
       return json(messages.length > 0 ? { messages: messages.map((m) => ({ id: m.id })) } : {});
     }

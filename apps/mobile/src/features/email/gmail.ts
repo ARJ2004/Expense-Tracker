@@ -1,3 +1,4 @@
+/* eslint-disable no-bitwise -- base64 and UTF-8 are bit formats (the end of this file) */
 import { BANK_EMAIL_DOMAINS, type BankEmail } from '@et/parsers';
 import { ApiError } from '../../lib';
 

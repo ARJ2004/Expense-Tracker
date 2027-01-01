@@ -49,7 +49,7 @@ export async function gmailToken(address: string): Promise<string> {
   } catch (e) {
     throw googleError(e);
   }
-  const same = isSuccessResponse(response) && response.data.user.email.toLowerCase() === address.toLowerCase();
+  const same = response.type === 'success' && response.data.user.email.toLowerCase() === address.toLowerCase();
   if (!same || !response.data?.scopes.includes(GMAIL_SCOPE)) throw new ReconnectNeeded();
   try {
     return (await GoogleSignin.getTokens()).accessToken;
@@ -72,7 +72,7 @@ export async function disconnectGmail(address: string): Promise<void> {
   try {
     chooseMailbox(address);
     const response = await GoogleSignin.signInSilently();
-    if (isSuccessResponse(response) && response.data.user.email.toLowerCase() === address.toLowerCase()) await GoogleSignin.revokeAccess();
+    if (response.type === 'success' && response.data.user.email.toLowerCase() === address.toLowerCase()) await GoogleSignin.revokeAccess();
   } catch {
     // Offline, or already removed: capture is off on this phone either way.
   }
