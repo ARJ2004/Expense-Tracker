@@ -152,14 +152,27 @@ still contains a personal phone number, an email or a full account number.
 ## Bank emails (in progress)
 
 Banks may stop sending SMS for payments of ₹500 or less from January 2027, and email an alert
-for every payment instead. `packages/parsers/src/email` reads those alerts with the same rules as SMS,
-and the API accepts them as the `email` source, so a payment seen by SMS, email and statement is
-still one transaction. **Nothing in the app reads a mailbox yet:** connecting Gmail on the phone is
-the next step.
+for every payment instead. `packages/parsers/src/email` reads those alerts on the phone, and the API
+accepts them as the `email` source, so a payment seen by SMS, email and statement is still one
+transaction. **Nothing in the app reads a mailbox yet:** connecting Gmail on the phone is the next
+step.
 
-Only mail from a bank's own domain that Gmail has authenticated (DMARC) is read. Adding a bank means
-adding its domain to `BANK_EMAIL_DOMAINS` and a case to `fixtures/email/messages.json`. The fixtures
-are synthetic, written from published alert wording; real alerts still need to be checked.
+- **Who is believed** (`sender.ts`): only a bank's own domain, old or `.bank.in`, and only when Gmail
+  confirmed that the domain sent the mail (DMARC, or the bank's own DKIM signature where a domain
+  publishes no DMARC policy).
+- **What is read** (`read.ts`): one reader by wording for all banks, because a bank keeps several
+  wordings in use at once, and each comes as a sentence or as a small form.
+- **What is refused**: one-time passwords, declined and upcoming payments, a card bill being paid (the
+  bank account's own debit is the spend), "your transfer reached the beneficiary" (the debit has its
+  own mail), loan ledgers, limit changes, and card spends in a foreign currency, whose rupee cost the
+  mail doesn't give. When in doubt it reads nothing: the statement fills a gap, but a wrong row looks
+  like a real expense.
+
+`fixtures/email/wordings.json` holds the alert wordings by bank; `messages.json` holds whole mails,
+including forged ones. To add a wording, add it there with invented names and numbers. To add a bank,
+add its domain to `BANK_EMAIL_DOMAINS`. The wordings come from open-source readers of Indian bank
+mail, not from a bank (Federal Bank, SVC Bank and SBI's UPI debit had none, so theirs follow the
+bank's SMS), and have not been tried on a mailbox of ours yet.
 
 ## Ground rules
 
