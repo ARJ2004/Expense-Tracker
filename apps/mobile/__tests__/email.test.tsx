@@ -2,9 +2,8 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import { bankMailQuery, decodeBase64Url, listBankMail, readMail, TokenRefused, type GmailMessage } from '../src/features/email/gmail';
-import { MAIL_PAGE, OVERLAP_MS, syncMail, toCapturedEmail, type MailSyncDeps } from '../src/features/email/sync';
-import { mailSummary } from '../src/features/email/labels';
+import type { GmailMessage } from '../src/features/email/gmail';
+import type { MailSyncDeps } from '../src/features/email/sync';
 
 const { Buffer } = require('buffer') as { Buffer: { from(data: string | number[], encoding?: string): { toString(encoding: string): string } } };
 
@@ -72,6 +71,11 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   if (url.pathname === '/v1/ingest/sources') return json({ items: [{ kind: 'email', transactions: 7, lastAt: null }] });
   return json({ error: { code: 'NOT_FOUND', message: 'x' } }, 404);
 });
+
+// Loaded after the fake fetch is in place: the API client keeps the fetch it finds when it is created.
+const { bankMailQuery, decodeBase64Url, listBankMail, readMail, TokenRefused } = require('../src/features/email/gmail') as typeof import('../src/features/email/gmail');
+const { MAIL_PAGE, OVERLAP_MS, syncMail, toCapturedEmail } = require('../src/features/email/sync') as typeof import('../src/features/email/sync');
+const { mailSummary } = require('../src/features/email/labels') as typeof import('../src/features/email/labels');
 
 const mockSetLiveCapture = jest.fn();
 const mockOpenAccessSettings = jest.fn();
