@@ -9,6 +9,7 @@ import { useAccounts } from '../../accounts';
 import { useNotifications } from '../../notifications';
 import { useSession, useSignOut } from '../../auth';
 import { useCategories } from '../../categories';
+import { useEmailCapture } from '../../email';
 import { smsCaptureAvailable, useSmsCapture } from '../../sms';
 import { APPEARANCE_LABELS, AppearanceSheet } from '../components/AppearanceSheet';
 import { useExportLedger, useHealth } from '../hooks';
@@ -32,6 +33,7 @@ export function SettingsScreen() {
   const appearance = usePreferences((s) => s.appearance);
   const smsEnabled = useSmsCapture((s) => s.enabled);
   const toReview = useSmsCapture((s) => Object.keys(s.held).length);
+  const reconnectGmail = useEmailCapture((s) => s.needsReconnect);
   const exportLedger = useExportLedger();
   const [appearanceOpen, setAppearanceOpen] = useState(false);
 
@@ -73,8 +75,8 @@ export function SettingsScreen() {
       <Card padding="rows">
         <ListRow
           label="Data sources"
-          value={smsCaptureAvailable() ? (smsEnabled ? (toReview > 0 ? `${toReview} to review` : 'SMS on') : 'SMS off') : undefined}
-          valueTone={smsEnabled ? (toReview > 0 ? 'spend' : 'accent') : 'muted'}
+          value={reconnectGmail ? 'Reconnect Gmail' : smsCaptureAvailable() ? (smsEnabled ? (toReview > 0 ? `${toReview} to review` : 'SMS on') : 'SMS off') : undefined}
+          valueTone={reconnectGmail ? 'spend' : smsEnabled ? (toReview > 0 ? 'spend' : 'accent') : 'muted'}
           onPress={() => navigation.navigate('DataSources')}
         />
         <ListRow

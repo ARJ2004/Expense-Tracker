@@ -1,4 +1,4 @@
-import { CAPTURE_LIMITS, MAX_AMOUNT_PAISE, withinFutureLimit } from '@et/domain';
+import { CAPTURE_LIMITS, MAX_AMOUNT_PAISE, withinFutureLimit, type NormalizedTxn } from '@et/domain';
 import { isNotAPayment, parseSms, smsMessageKey } from '@et/parsers';
 import type { CapturedTxn, IngestBatchResult } from '@et/api-client';
 import type { InboxMessage } from '../../native/NativeSmsInbox';
@@ -68,7 +68,7 @@ export function sendable(item: CapturedTxn, now: number): CapturedTxn | null {
  * moves past a bad message. Anything else, a rate limit or no network, is thrown: the sync stops
  * where it is and the next one carries on from there.
  */
-async function sendChunk(deps: SyncDeps, items: CapturedTxn[]): Promise<IngestBatchResult> {
+export async function sendChunk(deps: Pick<SyncDeps, 'send'>, items: CapturedTxn[]): Promise<IngestBatchResult> {
   try {
     return await deps.send(items);
   } catch (e) {
@@ -92,9 +92,14 @@ export function toCaptured(message: InboxMessage): CapturedTxn | null {
   const receivedAt = new Date(message.receivedAt);
   const txn = parseSms(message.sender, message.body, receivedAt);
   if (!txn) return null;
+  return capturedFrom('sms', smsMessageKey(message.sender, receivedAt, txn), txn);
+}
+
+/** The parsed fields of a bank SMS or email in the shape the API takes. There is no field for the text. */
+export function capturedFrom(source: CapturedTxn['source'], messageKey: string, txn: NormalizedTxn): CapturedTxn {
   const item: CapturedTxn = {
-    source: 'sms',
-    messageKey: smsMessageKey(message.sender, receivedAt, txn),
+    source,
+    messageKey,
     amountPaise: txn.amountPaise,
     direction: txn.direction,
     occurredAt: txn.occurredAt.toISOString(),

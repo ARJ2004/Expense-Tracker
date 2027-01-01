@@ -4,6 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { SourceStat } from '@et/api-client';
 import { PermissionExplainer } from '../../../components';
 import { errorMessage, type MainStackParamList } from '../../../lib';
+import { EmailDisclosure, EmailSourceSection } from '../../email';
 import { Button, Card, ListRow, ProgressBar, Screen, SectionLabel, Text, TopBar } from '../../../ui';
 import { NewSenderCard } from '../components/NewSenderCard';
 import { useSmsSync, useSourceStats } from '../hooks';
@@ -14,7 +15,7 @@ import { useSmsCapture } from '../store';
 type Props = NativeStackScreenProps<MainStackParamList, 'DataSources'>;
 
 /**
- * Where transactions come from: bank SMS (Android, on this phone), statements and manual entry,
+ * Where transactions come from: bank SMS and bank email (Android, on this phone), statements and manual entry,
  * each with how many transactions it added. Turning SMS on goes through the full-screen
  * disclosure, and Allow there is the only way to Android's prompt.
  */
@@ -29,6 +30,7 @@ export function DataSourcesScreen({ navigation, route }: Props) {
   const sync = useSmsSync();
   const smsAvailable = smsCaptureAvailable();
   const [disclosing, setDisclosing] = useState(smsAvailable && !enabled && !!route.params?.explainSms);
+  const [connectingEmail, setConnectingEmail] = useState(false);
   const [asking, setAsking] = useState(false);
   const [permission, setPermission] = useState<'denied' | 'blocked' | null>(null);
 
@@ -71,6 +73,8 @@ export function DataSourcesScreen({ navigation, route }: Props) {
       </Screen>
     );
   }
+
+  if (connectingEmail) return <EmailDisclosure onClose={() => setConnectingEmail(false)} />;
 
   const turnOff = () => {
     sync.reset();
@@ -141,6 +145,8 @@ export function DataSourcesScreen({ navigation, route }: Props) {
           <Button block label="Turn on" onPress={() => setDisclosing(true)} />
         </Card>
       )}
+
+      <EmailSourceSection transactions={count('email')} onTurnOn={() => setConnectingEmail(true)} />
 
       <SectionLabel label="Statements" />
       <Card padding="rows">

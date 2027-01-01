@@ -154,8 +154,29 @@ still contains a personal phone number, an email or a full account number.
 Banks may stop sending SMS for payments of ₹500 or less from January 2027, and email an alert
 for every payment instead. `packages/parsers/src/email` reads those alerts on the phone, and the API
 accepts them as the `email` source, so a payment seen by SMS, email and statement is still one
-transaction. **Nothing in the app reads a mailbox yet:** connecting Gmail on the phone is the next
-step.
+transaction.
+
+**On the phone** (`apps/mobile/src/features/email`, debug builds and builds made with `-PaltusSms`): Data sources →
+Connect Gmail asks Google for read only access to one mailbox, which can be a different account than
+the Altus sign-in. The phone asks the Gmail API for mail from banks' domains only, the last 90 days
+the first time, reads it on the phone and sends the parsed fields. It looks again when:
+
+- Gmail shows a notification from a bank (`MailNotificationListener`, the doorbell that
+  `SmsReceivedReceiver` is for SMS). Needs notification access, which the person allows in Android
+  settings. Only the sender line is looked at; the payment is always read from the mail itself.
+- any notification arrives and the last wake-up was over 3 hours ago, because Gmail shows none for
+  mail it files under Updates
+- the app is opened, or **Check email now** is pressed
+
+**Google Cloud setup, once,** in the project that holds the Altus sign-in clients:
+
+1. Turn on the **Gmail API**.
+2. Google Auth Platform → **Data access**: add the scope `https://www.googleapis.com/auth/gmail.readonly`.
+3. Google Auth Platform → **Audience**: while the app is in Testing, add each Gmail address as a test
+   user. In Testing, Google ends the access after 7 days and Altus asks to connect again. Opening it
+   to everyone needs Google's review of the app, so Play builds leave email capture out.
+
+**How a mail is read:**
 
 - **Who is believed** (`sender.ts`): only a bank's own domain, old or `.bank.in`, and only when Gmail
   confirmed that the domain sent the mail (DMARC, or the bank's own DKIM signature where a domain

@@ -7,10 +7,10 @@ export const googleSignInConfigured = GOOGLE_WEB_CLIENT_ID.length > 0;
 
 /** Opens the Google account picker. Resolves the ID token, or null if the user backed out. */
 export async function getGoogleIdToken(): Promise<string | null> {
-  if (!configured) {
-    GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID });
-    configured = true;
-  }
+  // Every time: connecting Gmail (features/email) sets its own options on the same native client, and
+  // signing in to Altus must never ask for mail.
+  GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID });
+  configured = true;
   let response;
   try {
     await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
@@ -31,7 +31,7 @@ const NETWORK_ERROR = '7';
  * Google's own failures in plain words. Without this they fell through to "Can't reach Altus",
  * which hid a setup problem (DEVELOPER_ERROR: package name or SHA-1 not registered) as a network one.
  */
-function googleError(e: unknown): ApiError {
+export function googleError(e: unknown): ApiError {
   const code = isErrorWithCode(e) ? String(e.code) : 'UNKNOWN';
   switch (code) {
     case DEVELOPER_ERROR:
