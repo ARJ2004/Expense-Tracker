@@ -78,7 +78,7 @@ apps/mobile/           React Native app, one folder per feature under src/featur
 apps/web/              Marketing website (Astro, static), served from S3 through CloudFront
 packages/brand/        colour, radius and spacing tokens shared by the app and the website
 packages/domain/       money (paise), IST dates, enums, NormalizedTxn — no framework code
-packages/parsers/      SMS templates and statement adapters, shared by the app and the API
+packages/parsers/      SMS templates, bank email reader and statement adapters, shared by the app and the API
 packages/api-client/   typed client generated from the API's OpenAPI spec
 packages/config/       shared TypeScript and ESLint config
 infra/backup/          database backup script and S3 lifecycle rule
@@ -148,6 +148,18 @@ pnpm --filter @et/parsers sms:anonymize packages/parsers/fixtures/sms/raw/inbox.
 numbers and balances, then appends drafts to `fixtures/sms/real.json`. Read each draft and set
 `reviewed: true` before it counts as a test. A privacy test fails the build if a committed SMS
 still contains a personal phone number, an email or a full account number.
+
+## Bank emails (in progress)
+
+Banks may stop sending SMS for payments of ₹500 or less from January 2027, and email an alert
+for every payment instead. `packages/parsers/src/email` reads those alerts with the same rules as SMS,
+and the API accepts them as the `email` source, so a payment seen by SMS, email and statement is
+still one transaction. **Nothing in the app reads a mailbox yet:** connecting Gmail on the phone is
+the next step.
+
+Only mail from a bank's own domain that Gmail has authenticated (DMARC) is read. Adding a bank means
+adding its domain to `BANK_EMAIL_DOMAINS` and a case to `fixtures/email/messages.json`. The fixtures
+are synthetic, written from published alert wording; real alerts still need to be checked.
 
 ## Ground rules
 

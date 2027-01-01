@@ -1,0 +1,280 @@
+{
+  "_note": "Synthetic emails. The sentences follow the shape of published alert wording for each bank; none is copied from a real mailbox, and every account, name and reference is invented. expected null = must not be read.",
+  "cases": [
+    {
+      "name": "hdfc upi spend, payee named beside the upi id",
+      "from": "HDFC Bank InstaAlerts <alerts@hdfcbank.bank.in>",
+      "subject": "You have done a UPI txn. Check details!",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@hdfcbank.bank.in header.s=s1; spf=pass (google.com: domain of bounce@hdfcbank.bank.in designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@hdfcbank.bank.in; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=hdfcbank.bank.in",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p><b>Rs.120.00</b> is debited from your account ending 1234 towards VPA chaipoint@okaxis (CHAI POINT) on 01-01-27.<br>UPI transaction reference no.: 700112345601.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": {
+        "amountPaise": 12000,
+        "direction": "debit",
+        "accountHint": {
+          "bank": "HDFC Bank",
+          "last4": "1234"
+        },
+        "counterparty": "Chai Point",
+        "referenceNo": "700112345601",
+        "narration": "UPI",
+        "occurredAt": "2027-01-01T04:45:30.000Z",
+        "timePrecision": "minute"
+      }
+    },
+    {
+      "name": "hdfc upi spend, older wording",
+      "from": "HDFC Bank InstaAlerts <alerts@hdfcbank.bank.in>",
+      "subject": "You have done a UPI txn. Check details!",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@hdfcbank.bank.in header.s=s1; spf=pass (google.com: domain of bounce@hdfcbank.bank.in designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@hdfcbank.bank.in; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=hdfcbank.bank.in",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>Rs.45.00 has been debited from account 1234 to VPA metro.card@okicici METRO CARD on 01-01-27. Your UPI transaction reference number is 700112345602.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": {
+        "amountPaise": 4500,
+        "direction": "debit",
+        "accountHint": {
+          "bank": "HDFC Bank",
+          "last4": "1234"
+        },
+        "counterparty": "Metro Card",
+        "referenceNo": "700112345602"
+      }
+    },
+    {
+      "name": "hdfc credit by upi",
+      "from": "HDFC Bank InstaAlerts <alerts@hdfcbank.bank.in>",
+      "subject": "View: Account update for your HDFC Bank A/c",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@hdfcbank.bank.in header.s=s1; spf=pass (google.com: domain of bounce@hdfcbank.bank.in designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@hdfcbank.bank.in; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=hdfcbank.bank.in",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>Rs.450.00 is successfully credited to your account ending 1234 on 01-01-27.<br>Sender: RAVI KUMAR (VPA: ravi@okicici)<br>UPI Reference No.: 700112345603</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": {
+        "amountPaise": 45000,
+        "direction": "credit",
+        "accountHint": {
+          "bank": "HDFC Bank",
+          "last4": "1234"
+        },
+        "counterparty": "Ravi Kumar",
+        "referenceNo": "700112345603",
+        "narration": "CREDIT"
+      }
+    },
+    {
+      "name": "hdfc credit card, plain text with bold marks",
+      "from": "HDFC Bank InstaAlerts <alerts@hdfcbank.bank.in>",
+      "subject": "A payment was made using your Credit Card",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@hdfcbank.bank.in header.s=s1; spf=pass (google.com: domain of bounce@hdfcbank.bank.in designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@hdfcbank.bank.in; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=hdfcbank.bank.in",
+      "text": "Dear Customer,\n\n*Rs. 519.00* has been debited from your HDFC Bank Credit Card ending *5678* towards *ZOMATO* on 01 Jan, 2027 at 10:15:22.\n\nIf you did not authorize this, call 1800 000 0000.\nNever share your OTP with anyone.",
+      "expected": {
+        "amountPaise": 51900,
+        "direction": "debit",
+        "accountHint": {
+          "bank": "HDFC Bank",
+          "last4": "5678",
+          "kind": "credit_card"
+        },
+        "counterparty": "Zomato",
+        "narration": "CARD"
+      }
+    },
+    {
+      "name": "hdfc debit card, no account digits",
+      "from": "HDFC Bank InstaAlerts <alerts@hdfcbank.bank.in>",
+      "subject": "Alert : Update on your HDFC Bank Debit Card",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@hdfcbank.bank.in header.s=s1; spf=pass (google.com: domain of bounce@hdfcbank.bank.in designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@hdfcbank.bank.in; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=hdfcbank.bank.in",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>Thank you for using your HDFC Bank Debit Card ending 4321 for Rs 349.00 at DMART AVENUE on 01-01-2027 10:12:08.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": {
+        "amountPaise": 34900,
+        "direction": "debit",
+        "accountHint": {
+          "bank": "HDFC Bank"
+        },
+        "counterparty": "Dmart Avenue",
+        "narration": "CARD"
+      }
+    },
+    {
+      "name": "hdfc debit card atm",
+      "from": "HDFC Bank InstaAlerts <alerts@hdfcbank.bank.in>",
+      "subject": "Alert : Update on your HDFC Bank Debit Card",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@hdfcbank.bank.in header.s=s1; spf=pass (google.com: domain of bounce@hdfcbank.bank.in designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@hdfcbank.bank.in; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=hdfcbank.bank.in",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>Thank you for using your HDFC Bank Debit Card ending 4321 for ATM withdrawal for Rs 2000.00 in BANGALORE at ATM S1ANBG12 on 01-01-2027 09:02:08.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": {
+        "amountPaise": 200000,
+        "direction": "debit",
+        "counterparty": "ATM withdrawal",
+        "narration": "ATM WITHDRAWAL"
+      }
+    },
+    {
+      "name": "icici credit card, month-first date and info line",
+      "from": "ICICI Bank <credit_cards@icici.bank.in>",
+      "subject": "Transaction alert for your ICICI Bank Credit Card",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@icici.bank.in header.s=s1; spf=pass (google.com: domain of bounce@icici.bank.in designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@icici.bank.in; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=icici.bank.in",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>Your ICICI Bank Credit Card XX5678 has been used for a transaction of INR 1,299.00 on Dec 31, 2026 at 11:58:40. Info: AMAZON PAY INDIA. The Available Credit Limit on your card is INR 48,701.00 and Total Credit Limit is INR 50,000.00.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": {
+        "amountPaise": 129900,
+        "direction": "debit",
+        "accountHint": {
+          "bank": "ICICI Bank",
+          "last4": "5678",
+          "kind": "credit_card"
+        },
+        "counterparty": "Amazon Pay India",
+        "narration": "CARD",
+        "occurredAt": "2026-12-31T06:30:00.000Z",
+        "timePrecision": "day"
+      }
+    },
+    {
+      "name": "axis upi spend in one sentence",
+      "from": "Axis Bank Alerts <alerts@axis.bank.in>",
+      "subject": "Debit transaction alert for Axis Bank A/c",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@axis.bank.in header.s=s1; spf=pass (google.com: domain of bounce@axis.bank.in designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@axis.bank.in; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=axis.bank.in",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>INR 486.00 has been debited from A/c no. XX1234 on 01-01-27 at 10:15:22 IST by UPI/P2M/700112345604/SWIGGY LIMITED.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": {
+        "amountPaise": 48600,
+        "direction": "debit",
+        "accountHint": {
+          "bank": "Axis Bank",
+          "last4": "1234"
+        },
+        "counterparty": "Swiggy Limited",
+        "referenceNo": "700112345604",
+        "narration": "UPI"
+      }
+    },
+    {
+      "name": "axis upi spend laid out as a table",
+      "from": "Axis Bank Alerts <alerts@axis.bank.in>",
+      "subject": "INR 60.00 was debited from your A/c no. XX1234.",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@axis.bank.in header.s=s1; spf=pass (google.com: domain of bounce@axis.bank.in designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@axis.bank.in; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=axis.bank.in",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>Here's the summary of your transaction:</p><table><tr><td>Amount Debited:</td><td>INR 60.00</td></tr><tr><td>Account Number:</td><td>XX1234</td></tr><tr><td>Date &amp; Time:</td><td>01-01-27, 10:15:22 IST</td></tr><tr><td>Transaction Info:</td><td>UPI/P2M/700112345605/TEA STALL</td></tr></table><p></p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": {
+        "amountPaise": 6000,
+        "direction": "debit",
+        "accountHint": {
+          "bank": "Axis Bank",
+          "last4": "1234"
+        },
+        "referenceNo": "700112345605",
+        "narration": "UPI"
+      }
+    },
+    {
+      "name": "sbi credit card",
+      "from": "SBI Card <onlinesbicard@sbicard.com>",
+      "subject": "Transaction Alert from SBI Card",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@sbicard.com header.s=s1; spf=pass (google.com: domain of bounce@sbicard.com designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@sbicard.com; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=sbicard.com",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>Rs.249.00 spent on your SBI Credit Card ending 5678 at NETFLIX on 01/01/27.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": {
+        "amountPaise": 24900,
+        "direction": "debit",
+        "accountHint": {
+          "bank": "SBI",
+          "last4": "5678",
+          "kind": "credit_card"
+        },
+        "counterparty": "Netflix",
+        "narration": "CARD"
+      }
+    },
+    {
+      "name": "bank name on someone else's address",
+      "from": "alerts@hdfcbank.bank.in <alerts@example.com>",
+      "subject": "You have done a UPI txn",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@hdfcbank.bank.in <alerts header.s=s1; spf=pass (google.com: domain of bounce@hdfcbank.bank.in <alerts designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@hdfcbank.bank.in <alerts; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=hdfcbank.bank.in <alerts",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>Rs.120.00 is debited from your account ending 1234 towards VPA chaipoint@okaxis (CHAI POINT) on 01-01-27. UPI transaction reference no.: 700112345601.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": null
+    },
+    {
+      "name": "look-alike domain",
+      "from": "HDFC Bank <alerts@hdfcbank.bank.in.example.com>",
+      "subject": "You have done a UPI txn",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@hdfcbank.bank.in.example.com header.s=s1; spf=pass (google.com: domain of bounce@hdfcbank.bank.in.example.com designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@hdfcbank.bank.in.example.com; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=hdfcbank.bank.in.example.com",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>Rs.120.00 is debited from your account ending 1234 towards VPA chaipoint@okaxis (CHAI POINT) on 01-01-27. UPI transaction reference no.: 700112345601.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": null
+    },
+    {
+      "name": "bank address that failed gmail's check",
+      "from": "HDFC Bank InstaAlerts <alerts@hdfcbank.bank.in>",
+      "subject": "You have done a UPI txn",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; spf=fail smtp.mailfrom=alerts@example.com; dmarc=fail (p=REJECT dis=NONE) header.from=hdfcbank.bank.in",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>Rs.120.00 is debited from your account ending 1234 towards VPA chaipoint@okaxis (CHAI POINT) on 01-01-27. UPI transaction reference no.: 700112345601.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": null
+    },
+    {
+      "name": "otp for a card payment",
+      "from": "HDFC Bank InstaAlerts <alerts@hdfcbank.bank.in>",
+      "subject": "OTP for your online transaction",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@hdfcbank.bank.in header.s=s1; spf=pass (google.com: domain of bounce@hdfcbank.bank.in designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@hdfcbank.bank.in; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=hdfcbank.bank.in",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>123456 is your OTP for a payment of Rs 349.00 at SWIGGY on your HDFC Bank Credit Card ending 5678.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": null
+    },
+    {
+      "name": "otp with an ordinary subject",
+      "from": "HDFC Bank InstaAlerts <alerts@hdfcbank.bank.in>",
+      "subject": "Your HDFC Bank Credit Card",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@hdfcbank.bank.in header.s=s1; spf=pass (google.com: domain of bounce@hdfcbank.bank.in designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@hdfcbank.bank.in; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=hdfcbank.bank.in",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>Your OTP is 123456 for using your HDFC Bank Credit Card ending 5678 for Rs 349.00 at SWIGGY.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": null
+    },
+    {
+      "name": "declined card payment",
+      "from": "HDFC Bank InstaAlerts <alerts@hdfcbank.bank.in>",
+      "subject": "Alert on your HDFC Bank Credit Card",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@hdfcbank.bank.in header.s=s1; spf=pass (google.com: domain of bounce@hdfcbank.bank.in designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@hdfcbank.bank.in; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=hdfcbank.bank.in",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>Your transaction of Rs 349.00 at SWIGGY using HDFC Bank Credit Card ending 5678 has been declined.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": null
+    },
+    {
+      "name": "credit card statement",
+      "from": "HDFC Bank InstaAlerts <alerts@hdfcbank.bank.in>",
+      "subject": "Your HDFC Bank Credit Card Statement",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@hdfcbank.bank.in header.s=s1; spf=pass (google.com: domain of bounce@hdfcbank.bank.in designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@hdfcbank.bank.in; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=hdfcbank.bank.in",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>Your statement is ready. Total amount due Rs. 12,400.00, payment due date 20-01-2027.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": null
+    },
+    {
+      "name": "upcoming auto-debit",
+      "from": "ICICI Bank <credit_cards@icici.bank.in>",
+      "subject": "Payment for your subscription",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@icici.bank.in header.s=s1; spf=pass (google.com: domain of bounce@icici.bank.in designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@icici.bank.in; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=icici.bank.in",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>Rs 199.00 will be debited from your ICICI Bank Account XX234 on 05-01-2027 towards SPOTIFY.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": null
+    },
+    {
+      "name": "emi offer on a past spend",
+      "from": "HDFC Bank InstaAlerts <alerts@hdfcbank.bank.in>",
+      "subject": "Make your payments lighter",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@hdfcbank.bank.in header.s=s1; spf=pass (google.com: domain of bounce@hdfcbank.bank.in designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@hdfcbank.bank.in; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=hdfcbank.bank.in",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>Your purchase of Rs 12,000.00 using your HDFC Bank Credit Card ending 5678 can be converted to EMI at a low rate.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": null
+    },
+    {
+      "name": "card bill payment received",
+      "from": "SBI Card <onlinesbicard@sbicard.com>",
+      "subject": "Payment received",
+      "receivedAt": "2027-01-01T04:45:30Z",
+      "authenticationResults": "mx.google.com; dkim=pass header.i=@sbicard.com header.s=s1; spf=pass (google.com: domain of bounce@sbicard.com designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@sbicard.com; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=sbicard.com",
+      "html": "<html><head><style>p{color:#333}</style></head><body><table><tr><td><p>Dear Customer,</p><p>We have received your payment of Rs.5,000.00 towards your SBI Credit Card ending 5678 on 01/01/27.</p></td></tr></table><p>If you did not authorize this transaction, please call 1800 000 0000.</p><p>Never share your OTP, PIN or CVV with anyone.</p><p>Warm Regards,<br>Example Bank</p><p>For more details visit <a href='https://example.bank.in/offers'>www.example.bank.in</a></p></body></html>",
+      "expected": null
+    }
+  ]
+}

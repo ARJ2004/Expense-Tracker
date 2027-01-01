@@ -2,7 +2,7 @@ import type { AccountKind, Direction, SourceKind } from './enums';
 import type { Paise } from './money';
 
 /**
- * What every source (manual entry, statement row, SMS, notification) produces
+ * What every source (manual entry, statement row, SMS, email, notification) produces
  * before handing it to the ingest pipeline.
  */
 export interface NormalizedTxn {

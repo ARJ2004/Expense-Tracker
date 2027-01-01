@@ -23,7 +23,7 @@ export class IngestController {
   ) {}
 
   @Get('sources')
-  @ApiOperation({ operationId: 'sourceStats', summary: 'Transactions and last activity per source (bank SMS, statements, manual)' })
+  @ApiOperation({ operationId: 'sourceStats', summary: 'Transactions and last activity per source (bank SMS, bank email, statements, manual)' })
   @ApiOkResponse({ type: SourceStatsDto })
   async sources(@CurrentUser() user: AuthUser): Promise<SourceStatsDto> {
     return { items: await this.sourceStats.forUser(user.id) };
@@ -35,7 +35,7 @@ export class IngestController {
   @ApiTooManyRequestsResponse({ type: ErrorResponse, description: 'RATE_LIMITED' })
   @ApiOperation({
     operationId: 'ingestBatch',
-    summary: 'Up to 100 transactions parsed on the phone (bank SMS); idempotent by messageKey',
+    summary: 'Up to 100 transactions parsed on the phone (bank SMS and email); idempotent by messageKey',
   })
   @ApiOkResponse({ type: IngestBatchResultDto })
   @ApiBadRequestResponse({ type: ErrorResponse, description: 'VALIDATION_FAILED' })

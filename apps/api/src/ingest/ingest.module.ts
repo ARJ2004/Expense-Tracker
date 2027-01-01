@@ -11,7 +11,7 @@ import { CategoryDeletedListener } from './listeners/category-deleted.listener';
 
 /**
  * Owns transactions and transaction_sources: IngestService writes, LedgerQueryService and
- * LedgerStatsService read. POST /v1/ingest/batch takes rows the phone captured (bank SMS);
+ * LedgerStatsService read. POST /v1/ingest/batch takes rows the phone captured (bank SMS and email);
  * GET /v1/ingest/sources counts what each source added.
  */
 @Module({

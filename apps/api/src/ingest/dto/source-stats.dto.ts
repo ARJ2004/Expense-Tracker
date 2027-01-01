@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 /** Sources the Data sources screen lists. Notifications join in v0.3. */
-export const LISTED_SOURCES = ['sms', 'statement', 'manual'] as const;
+export const LISTED_SOURCES = ['sms', 'email', 'statement', 'manual'] as const;
 export type ListedSource = (typeof LISTED_SOURCES)[number];
 
 export class SourceStatDto {

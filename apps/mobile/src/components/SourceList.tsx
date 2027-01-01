@@ -12,6 +12,7 @@ export interface SourceListProps {
 const LOOK: Record<SourceKind, { label: string; icon: IconName; bg: keyof ColorTokens; fg: keyof ColorTokens }> = {
   manual: { label: 'Added by you', icon: 'edit', bg: 'track', fg: 'text' },
   sms: { label: 'Bank SMS', icon: 'sms', bg: 'accentSoft', fg: 'accentOnSoft' },
+  email: { label: 'Bank email', icon: 'mail', bg: 'accentSoft', fg: 'accentOnSoft' },
   notification: { label: 'Bank app notification', icon: 'sms', bg: 'accentSoft', fg: 'accentOnSoft' },
   statement: { label: 'Bank statement', icon: 'statement', bg: 'warningSoft', fg: 'warningOn' },
 };

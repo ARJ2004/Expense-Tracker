@@ -38,6 +38,7 @@ const SOURCE_OPTIONS: { value: SourceKind | typeof ANY; label: string }[] = [
   { value: 'manual', label: 'Added by you' },
   { value: 'statement', label: 'Statement' },
   { value: 'sms', label: 'SMS' },
+  { value: 'email', label: 'Email' },
   { value: 'notification', label: 'Notification' },
 ];
 

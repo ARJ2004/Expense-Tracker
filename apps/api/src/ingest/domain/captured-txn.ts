@@ -3,7 +3,7 @@ import type { SourceInput } from './source-input';
 
 /** One device-parsed row as the API receives it (the shape of CapturedTxnDto). */
 export interface CapturedTxn {
-  source: 'sms';
+  source: 'sms' | 'email';
   messageKey: string;
   amountPaise: number;
   direction: NormalizedTxn['direction'];
@@ -36,7 +36,7 @@ export function capturedToIngest(item: CapturedTxn, now: Date = new Date()): { t
   if (counterparty) txn.counterparty = counterparty;
   if (item.referenceNo) txn.referenceNo = item.referenceNo.toUpperCase();
   if (item.narration) txn.narration = item.narration;
-  return { txn, source: { kind: 'sms', messageKey: item.messageKey } };
+  return { txn, source: { kind: item.source, messageKey: item.messageKey } };
 }
 
 /** Same bank, digits and kind → one account lookup per batch. */

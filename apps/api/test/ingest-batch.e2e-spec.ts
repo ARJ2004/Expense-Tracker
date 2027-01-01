@@ -152,6 +152,40 @@ describe('POST /v1/ingest/batch (bank SMS)', () => {
     expect((await http().get('/v1/accounts').set(bearer(asha))).body.items).toHaveLength(1);
   });
 
+  it('counts one payment once when it arrives by SMS, email and statement', async () => {
+    await http().post('/v1/accounts').set(bearer(asha)).send({ bankName: 'HDFC Bank', kind: 'savings', maskedNumber: '6789' }).expect(201);
+    await send(asha, [sms('swiggy')]).expect(200);
+    const email = sms('swiggy-mail', { source: 'email', counterparty: 'Swiggy Instamart', occurredAt: '2026-10-02T07:44:00Z' });
+    expect((await send(asha, [email]).expect(200)).body).toEqual({ created: 0, merged: 1, skipped: 0, rejected: 0 });
+    // The same mail read again adds nothing.
+    expect((await send(asha, [email]).expect(200)).body).toEqual({ created: 0, merged: 0, skipped: 1, rejected: 0 });
+
+    const pdf = hdfcStatementPdf([['02/10/26', 'UPI-SWIGGY LIMITED-SWIGGYUPI@AXISBANK-427512345601-PAYMENT', '0000427512345601', '486.00', '', '84,514.00']]);
+    const upload = await http().post('/v1/imports').set(bearer(asha)).attach('file', pdf, 'oct-three.pdf').expect(202);
+    let imp = upload.body.import;
+    for (let i = 0; i < 60 && imp.status === 'parsing'; i++) {
+      await new Promise((r) => setTimeout(r, 250));
+      imp = (await http().get(`/v1/imports/${imp.id}`).set(bearer(asha))).body;
+    }
+    expect(imp).toMatchObject({ status: 'review', newCount: 0, duplicateCount: 1 });
+    await http().post(`/v1/imports/${imp.id}/confirm`).set(bearer(asha)).expect(200);
+
+    const rows = await ledger(asha);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ merchantName: 'Swiggy', amountPaise: 48_600 });
+    const detail = await http().get(`/v1/transactions/${rows[0]!.id as string}`).set(bearer(asha)).expect(200);
+    expect(detail.body.sources.map((s: { source: string }) => s.source).sort()).toEqual(['email', 'sms', 'statement']);
+  });
+
+  it('merges an email with no reference by account, amount and day, and keeps two equal payments as two', async () => {
+    await send(asha, [sms('tea-1', { amountPaise: 2_000, referenceNo: undefined }), sms('tea-2', { amountPaise: 2_000, referenceNo: undefined, occurredAt: '2026-10-02T11:00:00Z' })]).expect(200);
+    const mail = (label: string) => sms(label, { source: 'email', amountPaise: 2_000, referenceNo: undefined });
+    expect((await send(asha, [mail('tea-mail-1'), mail('tea-mail-2')]).expect(200)).body).toEqual({ created: 0, merged: 2, skipped: 0, rejected: 0 });
+    // A third email is a third payment: both rows already have theirs.
+    expect((await send(asha, [mail('tea-mail-3')]).expect(200)).body).toEqual({ created: 1, merged: 0, skipped: 0, rejected: 0 });
+    expect(await ledger(asha)).toHaveLength(3);
+  });
+
   it("never touches another user's ledger, and the same SMS is separate per user", async () => {
     await send(asha, [sms('shared')]).expect(200);
     expect(await ledger(ravi)).toEqual([]);

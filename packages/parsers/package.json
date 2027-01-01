@@ -2,7 +2,7 @@
   "name": "@et/parsers",
   "version": "0.0.1",
   "private": true,
-  "description": "Bank statement adapters and SMS templates. Each bank is one adapter registered in a list.",
+  "description": "Bank statement adapters, SMS templates and the bank email reader. Each bank is one adapter registered in a list.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "react-native": "src/index.ts",
