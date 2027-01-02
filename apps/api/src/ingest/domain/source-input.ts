@@ -16,6 +16,14 @@ export type SourceInput =
       messageKey: string;
     }
   | {
+      kind: 'email';
+      /**
+       * The phone's SHA-256 of the mail's Message-ID (emailMessageKey in @et/parsers). Neither the
+       * subject nor the body leaves the phone.
+       */
+      messageKey: string;
+    }
+  | {
       kind: 'statement';
       /** IST day "YYYY-MM-DD". */
       date: string;
@@ -41,6 +49,8 @@ function hashMaterial(userId: string, input: SourceInput): string {
       return `manual|${userId}|${input.clientRequestId.toLowerCase()}`;
     case 'sms':
       return `sms|${userId}|${input.messageKey.toLowerCase()}`;
+    case 'email':
+      return `email|${userId}|${input.messageKey.toLowerCase()}`;
     case 'statement': {
       const narration = input.narration.replace(/\s+/g, ' ').trim().toUpperCase();
       return ['statement', userId, input.date, input.amountPaise, input.direction, narration, input.balancePaise ?? '', input.nth].join('|');

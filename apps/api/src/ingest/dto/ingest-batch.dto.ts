@@ -18,11 +18,11 @@ import { AccountKind, CAPTURE_LIMITS, Direction, MAX_AMOUNT_PAISE } from '@et/do
 
 export const MAX_BATCH_ITEMS = CAPTURE_LIMITS.maxBatchItems;
 /** Device-captured sources this endpoint takes. Notifications join in v0.3. */
-export const DEVICE_SOURCES = ['sms'] as const;
+export const DEVICE_SOURCES = ['sms', 'email'] as const;
 export type DeviceSource = (typeof DEVICE_SOURCES)[number];
 
 /**
- * One transaction the phone read from a bank SMS and parsed with @et/parsers. Only parsed fields
+ * One transaction the phone read from a bank SMS or email and parsed with @et/parsers. Only parsed fields
  * travel: there is deliberately no field for the message body.
  */
 export class CapturedTxnDto {
@@ -30,7 +30,7 @@ export class CapturedTxnDto {
   @IsIn(DEVICE_SOURCES)
   source: DeviceSource;
 
-  @ApiProperty({ pattern: '^[0-9a-f]{64}$', description: 'smsMessageKey(): SHA-256 hex of sender, receive time and the parsed fields (never the body); makes resends no-ops' })
+  @ApiProperty({ pattern: '^[0-9a-f]{64}$', description: 'SHA-256 hex that makes resends no-ops. SMS: smsMessageKey(), from sender, receive time and the parsed fields. Email: emailMessageKey(), from the Message-ID. Never the body' })
   @Matches(CAPTURE_LIMITS.messageKey)
   messageKey: string;
 
@@ -48,7 +48,7 @@ export class CapturedTxnDto {
   @IsISO8601({ strict: true })
   occurredAt: string;
 
-  @ApiProperty({ enum: ['minute', 'day'], description: '"day" when the SMS named an earlier day than it arrived on' })
+  @ApiProperty({ enum: ['minute', 'day'], description: '"day" when the message named an earlier day than it arrived on' })
   @IsIn(['minute', 'day'])
   timePrecision: 'minute' | 'day';
 

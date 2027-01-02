@@ -81,7 +81,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Transactions and last activity per source (bank SMS, statements, manual) */
+        /** Transactions and last activity per source (bank SMS, bank email, statements, manual) */
         get: operations["sourceStats"];
         put?: never;
         post?: never;
@@ -100,7 +100,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Up to 100 transactions parsed on the phone (bank SMS); idempotent by messageKey */
+        /** Up to 100 transactions parsed on the phone (bank SMS and email); idempotent by messageKey */
         post: operations["ingestBatch"];
         delete?: never;
         options?: never;
@@ -1099,7 +1099,7 @@ export interface components {
             incomeFrequency?: components["schemas"]["IncomeFrequency"];
         };
         /** @enum {string} */
-        ListedSource: "sms" | "statement" | "manual";
+        ListedSource: "sms" | "email" | "statement" | "manual";
         SourceStatDto: {
             kind: components["schemas"]["ListedSource"];
             /** @description Live transactions with at least one source of this kind */
@@ -1115,14 +1115,14 @@ export interface components {
             items: components["schemas"]["SourceStatDto"][];
         };
         /** @enum {string} */
-        DeviceSource: "sms";
+        DeviceSource: "sms" | "email";
         /** @enum {string} */
         Direction: "debit" | "credit";
         /** @enum {string} */
         AccountKind: "savings" | "credit_card" | "wallet" | "cash";
         CapturedTxnDto: {
             source: components["schemas"]["DeviceSource"];
-            /** @description smsMessageKey(): SHA-256 hex of sender, receive time and the parsed fields (never the body); makes resends no-ops */
+            /** @description SHA-256 hex that makes resends no-ops. SMS: smsMessageKey(), from sender, receive time and the parsed fields. Email: emailMessageKey(), from the Message-ID. Never the body */
             messageKey: string;
             /** @example 48600 */
             amountPaise: number;
@@ -1133,7 +1133,7 @@ export interface components {
              */
             occurredAt: string;
             /**
-             * @description "day" when the SMS named an earlier day than it arrived on
+             * @description "day" when the message named an earlier day than it arrived on
              * @enum {string}
              */
             timePrecision: "minute" | "day";
@@ -1728,7 +1728,7 @@ export interface components {
         /** @enum {string} */
         TxnType: "expense" | "income" | "refund" | "transfer" | "atm_withdrawal" | "cash_deposit";
         /** @enum {string} */
-        SourceKind: "manual" | "sms" | "notification" | "statement";
+        SourceKind: "manual" | "sms" | "notification" | "statement" | "email";
         TransactionSourceDto: {
             source: components["schemas"]["SourceKind"];
             /** Format: date-time */

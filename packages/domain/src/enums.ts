@@ -20,6 +20,7 @@ export const SourceKind = {
   sms: 'sms',
   notification: 'notification',
   statement: 'statement',
+  email: 'email',
 } as const;
 export type SourceKind = (typeof SourceKind)[keyof typeof SourceKind];
 

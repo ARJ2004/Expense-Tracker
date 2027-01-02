@@ -12,7 +12,7 @@ export interface CaptureResult extends BatchResult {
 }
 
 /**
- * Rows the phone captured (bank SMS now, notifications in v0.3): resolves each row's account from
+ * Rows the phone captured (bank SMS and email now, notifications in v0.3): resolves each row's account from
  * its bank and last digits (creating "HDFC Bank ••1234" the first time), then hands the batch to
  * IngestService.ingestBatch, so idempotency, dedup against statements and categorization are the
  * same as every other source.

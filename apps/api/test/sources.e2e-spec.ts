@@ -56,6 +56,7 @@ describe('GET /v1/ingest/sources and the SMS → statement merge', () => {
   it('lists every source with zero before anything is added', async () => {
     expect(await sources(asha)).toEqual([
       { kind: 'sms', transactions: 0, lastAt: null },
+      { kind: 'email', transactions: 0, lastAt: null },
       { kind: 'statement', transactions: 0, lastAt: null },
       { kind: 'manual', transactions: 0, lastAt: null },
     ]);
@@ -82,12 +83,13 @@ describe('GET /v1/ingest/sources and the SMS → statement merge', () => {
     const stats = await sources(asha);
     expect(stats).toEqual([
       { kind: 'sms', transactions: 2, lastAt: expect.any(String) },
+      { kind: 'email', transactions: 0, lastAt: null },
       { kind: 'statement', transactions: 1, lastAt: expect.any(String) },
       { kind: 'manual', transactions: 1, lastAt: expect.any(String) },
     ]);
 
     // Someone else's ledger never shows up.
-    expect((await sources(ravi)).map((s: { transactions: number }) => s.transactions)).toEqual([0, 0, 0]);
+    expect((await sources(ravi)).map((s: { transactions: number }) => s.transactions)).toEqual([0, 0, 0, 0]);
   });
 
   it('stops counting a transaction once it is deleted', async () => {

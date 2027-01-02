@@ -78,7 +78,7 @@ apps/mobile/           React Native app, one folder per feature under src/featur
 apps/web/              Marketing website (Astro, static), served from S3 through CloudFront
 packages/brand/        colour, radius and spacing tokens shared by the app and the website
 packages/domain/       money (paise), IST dates, enums, NormalizedTxn — no framework code
-packages/parsers/      SMS templates and statement adapters, shared by the app and the API
+packages/parsers/      SMS templates, bank email reader and statement adapters, shared by the app and the API
 packages/api-client/   typed client generated from the API's OpenAPI spec
 packages/config/       shared TypeScript and ESLint config
 infra/backup/          database backup script and S3 lifecycle rule
@@ -148,6 +148,63 @@ pnpm --filter @et/parsers sms:anonymize packages/parsers/fixtures/sms/raw/inbox.
 numbers and balances, then appends drafts to `fixtures/sms/real.json`. Read each draft and set
 `reviewed: true` before it counts as a test. A privacy test fails the build if a committed SMS
 still contains a personal phone number, an email or a full account number.
+
+## Bank emails (in progress)
+
+Banks may stop sending SMS for payments of ₹500 or less from January 2027, and email an alert
+for every payment instead. `packages/parsers/src/email` reads those alerts on the phone, and the API
+accepts them as the `email` source, so a payment seen by SMS, email and statement is still one
+transaction.
+
+**On the phone** (`apps/mobile/src/features/email`, debug builds and builds made with `-PaltusSms`): Data sources →
+Connect Gmail asks Google for read only access to one mailbox, which can be a different account than
+the Altus sign-in. The phone asks the Gmail API for mail from banks' domains only, the last 90 days
+the first time, reads it on the phone and sends the parsed fields. It looks again when:
+
+- Gmail shows a notification from a bank (`MailNotificationListener`, the doorbell that
+  `SmsReceivedReceiver` is for SMS). Needs notification access, which the person allows in Android
+  settings. Only the sender line is looked at; the payment is always read from the mail itself.
+- any notification arrives and the last wake-up was over 3 hours ago, because Gmail shows none for
+  mail it files under Updates
+- the app is opened, or **Check email now** is pressed
+
+**Google Cloud setup, once,** in the project that holds the Altus sign-in clients:
+
+1. Turn on the **Gmail API**.
+2. Google Auth Platform → **Data access**: add the scope `https://www.googleapis.com/auth/gmail.readonly`.
+3. Google Auth Platform → **Audience**: look at the publishing status, and leave it as it is.
+   - **Testing**: add each Gmail address as a test user. Google ends the access after 7 days, and
+     Altus asks to connect again.
+   - **In production**: nothing to add. Google shows an "unverified app" warning when someone connects
+     Gmail.
+
+It has to be the sign-in project: Google allows a package name and SHA-1 in one project only. Until
+Google has reviewed the app, 100 people in total can give Gmail access, and that count can't be reset.
+Signing in to Altus asks for no mail access, so neither the count nor the warning applies to it. Play
+builds leave email capture out until that review.
+
+Deploy the API from this version (with its migration) before trying the app: an older one doesn't
+know the `email` source, and the app then says the server needs an update. A debug build adds how many
+payments it found, so Gmail and the reader can be tried before the deploy.
+
+**How a mail is read:**
+
+- **Who is believed** (`sender.ts`): only a bank's own domain, old or `.bank.in`, and only when Gmail
+  confirmed that the domain sent the mail (DMARC, or the bank's own DKIM signature where a domain
+  publishes no DMARC policy).
+- **What is read** (`read.ts`): one reader by wording for all banks, because a bank keeps several
+  wordings in use at once, and each comes as a sentence or as a small form.
+- **What is refused**: one-time passwords, declined and upcoming payments, a card bill being paid (the
+  bank account's own debit is the spend), "your transfer reached the beneficiary" (the debit has its
+  own mail), loan ledgers, limit changes, and card spends in a foreign currency, whose rupee cost the
+  mail doesn't give. When in doubt it reads nothing: the statement fills a gap, but a wrong row looks
+  like a real expense.
+
+`fixtures/email/wordings.json` holds the alert wordings by bank; `messages.json` holds whole mails,
+including forged ones. To add a wording, add it there with invented names and numbers. To add a bank,
+add its domain to `BANK_EMAIL_DOMAINS`. The wordings come from open-source readers of Indian bank
+mail, not from a bank (Federal Bank, SVC Bank and SBI's UPI debit had none, so theirs follow the
+bank's SMS), and have not been tried on a mailbox of ours yet.
 
 ## Ground rules
 

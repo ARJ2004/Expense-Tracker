@@ -19,5 +19,22 @@
             </intent-filter>
         </receiver>
         <service android:name=".sms.SmsSyncTaskService" android:exported="false" />
+
+        <!--
+          Email capture, in the same builds: a Gmail notification from a bank wakes a sync of the mailbox.
+          It does nothing until the person connects Gmail in Altus and allows notification access in
+          Android settings; only the system can bind to it. Reading Gmail needs Google's approval of the
+          app before it can go to everyone, so Play builds leave it out too.
+        -->
+        <service
+            android:name=".email.MailNotificationListener"
+            android:exported="true"
+            android:label="Altus bank email alerts"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <service android:name=".email.EmailSyncTaskService" android:exported="false" />
     </application>
 </manifest>

@@ -32,6 +32,13 @@ describe('capturedToIngest', () => {
     expect(source).toEqual({ kind: 'sms', messageKey: 'a'.repeat(64) });
   });
 
+  it('keeps an email row an email, with a hash of its own', () => {
+    const { txn, source } = capturedToIngest({ ...item, source: 'email' }, new Date('2026-10-18T08:00:00Z'));
+    expect(txn.source).toBe('email');
+    expect(source).toEqual({ kind: 'email', messageKey: 'a'.repeat(64) });
+    expect(sourceHash('u1', source)).not.toBe(sourceHash('u1', { kind: 'sms', messageKey: 'a'.repeat(64) }));
+  });
+
   it('refuses a time more than a day ahead', () => {
     expect(() => capturedToIngest({ ...item, occurredAt: '2026-10-21T00:00:00Z' }, new Date('2026-10-18T08:00:00Z'))).toThrow(RangeError);
   });

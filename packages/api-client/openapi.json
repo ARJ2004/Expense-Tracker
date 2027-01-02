@@ -289,7 +289,7 @@
             "bearer": []
           }
         ],
-        "summary": "Transactions and last activity per source (bank SMS, statements, manual)",
+        "summary": "Transactions and last activity per source (bank SMS, bank email, statements, manual)",
         "tags": [
           "ingest"
         ]
@@ -356,7 +356,7 @@
             "bearer": []
           }
         ],
-        "summary": "Up to 100 transactions parsed on the phone (bank SMS); idempotent by messageKey",
+        "summary": "Up to 100 transactions parsed on the phone (bank SMS and email); idempotent by messageKey",
         "tags": [
           "ingest"
         ]
@@ -5382,6 +5382,7 @@
         "type": "string",
         "enum": [
           "sms",
+          "email",
           "statement",
           "manual"
         ]
@@ -5431,7 +5432,8 @@
       "DeviceSource": {
         "type": "string",
         "enum": [
-          "sms"
+          "sms",
+          "email"
         ]
       },
       "Direction": {
@@ -5463,7 +5465,7 @@
           "messageKey": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$",
-            "description": "smsMessageKey(): SHA-256 hex of sender, receive time and the parsed fields (never the body); makes resends no-ops"
+            "description": "SHA-256 hex that makes resends no-ops. SMS: smsMessageKey(), from sender, receive time and the parsed fields. Email: emailMessageKey(), from the Message-ID. Never the body"
           },
           "amountPaise": {
             "type": "integer",
@@ -5489,7 +5491,7 @@
               "minute",
               "day"
             ],
-            "description": "\"day\" when the SMS named an earlier day than it arrived on"
+            "description": "\"day\" when the message named an earlier day than it arrived on"
           },
           "bank": {
             "type": "string",
@@ -7082,7 +7084,8 @@
           "manual",
           "sms",
           "notification",
-          "statement"
+          "statement",
+          "email"
         ]
       },
       "TransactionSourceDto": {

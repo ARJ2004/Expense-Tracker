@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { AccountsScreen } from '../features/accounts';
 import { BudgetsScreen } from '../features/budgets';
+import { useEmailForegroundSync } from '../features/email';
 import { GoalDetailScreen, GoalFormScreen, GoalsScreen } from '../features/goals';
 import {
   GroupDetailScreen,
@@ -28,8 +29,9 @@ const Stack = createNativeStackNavigator<MainStackParamList>();
 /** Signed-in app: the tabs, screens pushed over them, and the Add sheet available everywhere. */
 export function MainNavigator() {
   const navigation = useNavigation<NavigationProp<{ Main: { screen: keyof MainStackParamList; params?: object } }>>();
-  // SMS capture on this phone belongs to one user; the sms store claims it at sign-in.
+  // SMS capture on this phone belongs to one user; the sms store claims it at sign-in. Email too.
   useSmsForegroundSync();
+  useEmailForegroundSync();
   // A join link that arrived before sign-in (or while the app was closed) opens here.
   const openJoin = useCallback((code: string) => navigation.navigate('Main', { screen: 'JoinGroup', params: { code } }), [navigation]);
   useOpenPendingJoin(openJoin);

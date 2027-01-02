@@ -18,6 +18,7 @@ const paths = {
   trash: ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13'],
   backspace: ['M9 5h11v14H9l-6-7z', 'M12.5 9.5l5 5M17.5 9.5l-5 5'],
   sms: ['M4 5h16v11H8l-4 4z'],
+  mail: ['M3 6h18v12H3z', 'm3 7 9 6 9-6'],
   statement: ['M6 3h9l4 4v14H6z', 'M14 3v5h5', 'M9 13h7M9 17h7'],
   // Category icons (CATEGORY_ICONS in @et/domain).
   food: ['M7 3v8a2 2 0 0 0 2 2v8', 'M11 3v8a2 2 0 0 1-2 2', 'M17 21V3c-2 1-3 3.5-3 7h3'],

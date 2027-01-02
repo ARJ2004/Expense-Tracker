@@ -120,8 +120,10 @@ for everyone who installs from Play.
 ## Step 6: Open sign-in to everyone
 
 While the consent screen is in **Testing**, only the accounts under **Audience → Test users** can sign
-in. When you're ready for real users, go to **Google Auth Platform → Audience → Publish app**. Altus
-only asks for `openid`, `email` and `profile`, so it needs no Google verification review.
+in. When you're ready for real users, go to **Google Auth Platform → Audience → Publish app**. Signing
+in asks only for `openid`, `email` and `profile`, which needs no Google verification review. Connecting
+Gmail (README, "Bank emails") asks for more: until Google has reviewed it, people see an "unverified app"
+warning there, and 100 in total can give access.
 
 ## When you're done
 

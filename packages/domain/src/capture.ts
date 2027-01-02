@@ -1,5 +1,5 @@
 /**
- * Limits for transactions the phone captures (bank SMS now, notifications in v0.3). The API's
+ * Limits for transactions the phone captures (bank SMS and email now, notifications in v0.3). The API's
  * CapturedTxnDto validates with these and the phone trims rows to them before sending, so the two
  * can't drift apart.
  */
