@@ -15,18 +15,20 @@ let serverTakesEmail = false;
  * An API from before email capture would count every row as rejected, and the sync would then pass
  * over those mails for good. So the first send checks that the API lists email as a source.
  */
-async function requireEmailSupport(): Promise<void> {
+async function requireEmailSupport(found: number): Promise<void> {
   if (serverTakesEmail) return;
   const { data, error } = await api.GET('/v1/ingest/sources');
   if (!data) throw toApiError(error);
   serverTakesEmail = data.items.some((s) => s.kind === 'email');
   if (!serverTakesEmail) {
-    throw new ApiError('EMAIL_NOT_SUPPORTED', "Altus's server needs an update before it can add bank emails. Nothing is lost: they will be read after it.");
+    // Debug builds say what was read, so Gmail and the reader can be tried on a phone before the API is deployed.
+    const read = __DEV__ ? ` Gmail works: ${found} payment${found === 1 ? '' : 's'} read so far.` : '';
+    throw new ApiError('EMAIL_NOT_SUPPORTED', `Altus's server needs an update before it can add bank emails. Nothing is lost: they will be read after it.${read}`);
   }
 }
 
 async function sendBatch(items: CapturedTxn[]): Promise<IngestBatchResult> {
-  await requireEmailSupport();
+  await requireEmailSupport(items.length);
   const { data, error } = await api.POST('/v1/ingest/batch', { body: { items } });
   if (!data) throw toApiError(error);
   return data;

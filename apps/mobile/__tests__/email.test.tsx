@@ -253,7 +253,7 @@ describe('a connected mailbox', () => {
 
   it('keeps its place when the server is too old to take email', async () => {
     mailbox = [{ id: 'm1', at: recent(), body: alert(1) }];
-    await expect(runEmailSync()).rejects.toMatchObject({ code: 'EMAIL_NOT_SUPPORTED' });
+    await expect(runEmailSync()).rejects.toMatchObject({ code: 'EMAIL_NOT_SUPPORTED', message: expect.stringContaining('1 payment read so far') });
     expect(posts).toHaveLength(0);
     expect(useEmailCapture.getState().watermarkMs).toBeNull();
     sources = ['sms', 'email'];

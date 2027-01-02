@@ -184,7 +184,8 @@ Signing in to Altus asks for no mail access, so neither the count nor the warnin
 builds leave email capture out until that review.
 
 Deploy the API from this version (with its migration) before trying the app: an older one doesn't
-know the `email` source, and the app then says the server needs an update.
+know the `email` source, and the app then says the server needs an update. A debug build adds how many
+payments it found, so Gmail and the reader can be tried before the deploy.
 
 **How a mail is read:**
 
